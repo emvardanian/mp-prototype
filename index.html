@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прототип для Мініполікліники</title>
+<meta name="claude:search" content="Клікабельний прототип системи для дитячої клініки замість багатьох Google-таблиць. Календар лікарів, перелік пацієнтів з пошуком і статусом річної оплати, картка дитини, аналітика. Дитину можна записати на будь-яку дату до року наперед. Розділ Таблиці повторює вкладки й колонки Google-таблиць клініки (оплати, лист очікування, прайс) і заповнюється сам з оплат, супроводів і записів. Супровід на рік оформлюється з оплатою одразу або двома внесками, візити за договором рахуються самі. Аналітика пояснює, як визначається джерело пацієнта. Календар має день, тиждень і місяць та лікарів усіх спеціальностей. Лікарі, діти й записи вигадані.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@500;600&family=Montserrat:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10160d);--ink:light-dark(#00071a,#eef4ea);--mute:light-dark(#5a5f6c,#a9b5a2);
+--rule:light-dark(#dde3d9,#33402d);--soft:light-dark(#f6f8f4,#192214);--lav:light-dark(#dff0d5,#27421a);
+--yel:light-dark(#fbdce9,#5e1f3f);--on-yel:light-dark(#7a1545,#ffe4ef);--rasp:light-dark(#bb2e6f,#f08ab8);--act:light-dark(#2f7d00,#8ed35e);--on-act:light-dark(#ffffff,#0c1707);
+--ok:light-dark(#2f7d00,#8ed35e);--bad:light-dark(#bb2e6f,#f08ab8);--sheet:light-dark(#2f7d00,#8ed35e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p,ul{margin:0;padding:0}ul{list-style:none}
+h2{font-size:clamp(27px,4vw,40px);line-height:1.08;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2:focus,h3:focus{outline:none}
+h3{font-size:20px;font-weight:600;line-height:1.25}h4{font-size:16px;font-weight:600;line-height:1.3}
+.w{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+button,input,select{font:inherit;color:inherit}
+button{font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--act);background:var(--act);color:var(--on-act);cursor:pointer}
+button.line{background:transparent;color:var(--ink);border-color:var(--rule)}button.line:hover{border-color:var(--ink)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--rasp);outline-offset:2px}
+.mut{color:var(--mute)}.sm{font-size:14px;line-height:1.4}[hidden]{display:none!important}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+header{padding-block:10px}header .w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+h1{font-size:17px;font-weight:600}header p{color:var(--mute);font-size:14px;flex:1 1 220px}header button{font-size:14px;padding:6px 14px}
+
+nav{background:var(--lav);color:var(--ink)}
+.ruler{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:20px;
+background:repeating-linear-gradient(90deg,var(--act) 0 1.5px,transparent 1.5px 2.5%) 0 100%/100% 8px no-repeat,repeating-linear-gradient(90deg,var(--act) 0 2px,transparent 2px 12.5%) 0 100%/100% 15px no-repeat}
+.ruler a{position:relative;z-index:1;color:inherit;text-decoration:none;padding:11px 14px 12px;min-height:66px;transition:color .3s}
+.ruler small{display:block;font-size:13px;line-height:1.25}.ruler b{display:block;font-size:clamp(14px,1.9vw,19px);font-weight:600;line-height:1.2}
+.ruler a[aria-current]{color:var(--on-act)}.ruler a:focus-visible{outline-color:var(--on-yel);outline-offset:-4px;box-shadow:none}
+.slide{position:absolute;inset:0 auto 0 0;width:25%;background:var(--act);transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+
+.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0 3px;scrollbar-width:thin}.tabs button{flex:none}
+.tabs button{display:flex;align-items:center;gap:7px;min-height:44px;font-size:14px;font-weight:500;padding:6px 12px;border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;background:var(--soft);color:var(--ink)}
+.tabs svg{width:14px;height:14px;fill:none;stroke:var(--sheet);stroke-width:1.8;flex:none}
+.tabs button:hover{background:var(--lav)}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--sheet);font-weight:600;box-shadow:inset 0 -3px 0 var(--sheet)}
+.ans{margin-top:12px;padding:11px 16px;border-left:4px solid var(--sheet);background:var(--soft);font-weight:500;max-width:80ch}
+
+main{padding-block:26px 40px}
+.head{display:grid;gap:8px;margin-bottom:22px}.head p{max-width:68ch;color:var(--mute)}
+.split{display:grid;gap:clamp(20px,3vw,40px);align-items:start}
+.kal{grid-template-columns:minmax(0,1fr) 350px}.spy{grid-template-columns:minmax(0,1fr) minmax(0,420px)}.kar{grid-template-columns:270px minmax(0,1fr)}
+.box{background:var(--soft);border-radius:16px;padding:18px;display:grid;gap:18px}
+.box section+section{border-top:1px solid var(--rule);padding-top:16px}
+section{scroll-margin:90px}section>h4{margin-bottom:8px}
+.lit{outline:4px solid var(--sheet);outline-offset:7px;border-radius:6px}
+.back{justify-self:start}
+
+.cal{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:0 8px}
+.cal h3{font-size:16px;padding-bottom:8px}.cal h3 small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.gt,.gc{position:relative;height:630px}.gt span{position:absolute;right:2px;font-size:13px;color:var(--mute);transform:translateY(-50%)}
+.gc{background:repeating-linear-gradient(var(--rule) 0 1px,transparent 1px 126px)}
+.ev{position:absolute;left:0;right:0;min-height:0;padding:5px 9px;border-radius:7px;border:0;background:var(--lav);color:var(--ink);text-align:left;font-weight:400;font-size:14px;line-height:1.3;overflow:hidden;display:block}
+.ev b{display:block;font-weight:600;font-size:15px}.ev:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.ev.y{background:var(--yel);color:var(--on-yel)}.ev.y:hover{box-shadow:inset 0 0 0 2px var(--on-yel)}
+.ev.d{background:var(--bg);box-shadow:inset 0 0 0 1px var(--rule);color:var(--mute)}
+.ev.f{background:var(--bg);border:2px dashed var(--rule)}.ev.f.y{background:var(--yel);border-color:var(--on-yel)}
+.ev[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--act)}
+.nowl{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:2;pointer-events:none}
+.pick{display:none}
+.bk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--yel);color:var(--on-yel);padding:10px 14px;border-radius:10px;margin-bottom:14px;font-weight:600}.bk p{flex:1 1 200px}.bk button{background:transparent;color:var(--on-yel);border-color:var(--on-yel)}
+.bar{margin-bottom:14px}.bar button[aria-pressed=true]{background:var(--act);color:var(--on-act);border-color:var(--act)}
+
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
+.it:first-child{border-top:0;padding-top:0}.it p{font-size:14px;line-height:1.4;color:var(--mute)}.it b{font-weight:600}
+.it button{font-size:14px;padding:6px 12px}
+
+.tk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;width:100%;text-align:left;font-weight:400;background:var(--bg);color:var(--ink);border:0;border-top:1px solid var(--rule);border-radius:0;padding:13px 14px}
+.tk b{font-size:18px;font-weight:600;line-height:1.25}.tk span{font-size:14px;color:var(--mute);line-height:1.4}.tk em{font-style:normal;font-size:14px;font-weight:500;text-align:right;align-self:center;grid-row:span 2}
+.tk:hover{background:var(--soft)}.tk[aria-pressed=true]{background:var(--yel);color:var(--on-yel);border-radius:10px;border-top-color:transparent}.tk[aria-pressed=true] span{color:var(--on-yel)}
+li:has(.tk[aria-pressed=true])+li .tk{border-top-color:transparent}
+.log{margin-top:26px}.log li{font-size:15px;padding:6px 0;display:grid;grid-template-columns:54px minmax(0,1fr)}.log b{font-weight:500;color:var(--mute)}
+.day3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin-top:26px}.day3 h4{grid-column:1/-1}.day3 li{font-size:14px;padding:3px 0}.day3 li b{font-weight:500;display:inline-block;min-width:44px}
+
+.bub{background:var(--bg);border:1px solid var(--rule);border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:15px;line-height:1.4;max-width:300px}
+.bub.my{background:var(--lav);color:var(--ink);border-color:var(--lav);border-radius:16px 16px 4px 16px;margin:8px 0 0 auto;width:fit-content}
+.msg .row{margin-top:10px}.msg .sm{margin-top:8px}
+.pr{display:grid;gap:6px;margin-bottom:12px}
+.pr button{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font-weight:400;font-size:15px;line-height:1.3;background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:8px 12px}
+.pr button::before{content:"";width:18px;height:18px;border:2px solid var(--mute);border-radius:5px}
+.pr button[aria-pressed=true]{border-color:var(--ink)}.pr button[aria-pressed=true]::before{background:var(--act);border-color:var(--act);clip-path:none;box-shadow:inset 0 0 0 3px var(--bg)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-weight:600}.sum b{font-size:26px;line-height:1.1}
+.big{font-size:22px;font-weight:600;line-height:1.2}
+.yr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:12px 0 8px}
+.yr div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-height:54px;padding-bottom:5px;border-bottom:3px solid var(--ink);box-shadow:inset 1px 0 0 var(--rule)}
+.yr i{width:13px;height:13px;border-radius:50%;background:var(--yel);border:2px solid var(--rasp)}.yr i.s{background:var(--act);border-color:var(--act)}
+.yr span{grid-column:span 2;font-size:13px;color:var(--mute);text-align:right;padding:3px 4px 0 0}
+.sl{display:grid;gap:10px}.sl p{font-size:14px;color:var(--mute);margin-bottom:4px}
+.sl button{background:var(--yel);color:var(--on-yel);border-color:var(--yel)}.sl button:hover{border-color:var(--on-yel)}
+
+.find label{font-weight:600;display:block;margin-bottom:6px}
+.find input{width:100%;min-height:48px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);font-size:16px}
+.kid{display:block;width:100%;text-align:left;font-weight:400;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:9px 10px;line-height:1.35}
+.kid b{font-weight:600;display:block}.kid span{font-size:14px;color:var(--mute)}.kid span.y{background:var(--yel);color:var(--on-yel);padding:1px 7px;border-radius:5px;display:inline-block}
+.kid:hover{background:var(--soft)}.kid[aria-pressed=true]{background:var(--lav);border-radius:8px}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:16px}.top>div{flex:1 1 220px}.top h3{font-size:clamp(28px,4vw,38px);line-height:1.1;letter-spacing:-.02em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.hs li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:7px 0;border-top:1px solid var(--rule);font-size:15px}.hs li:first-child{border:0}.hs span{color:var(--mute)}
+
+.fm label{display:block;font-weight:500;font-size:15px;margin:12px 0 4px}.fm label:first-child{margin-top:0}
+.fm input,.fm select{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--mute);background:var(--bg);font-size:16px}
+.fr{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:0 10px}.fmm{display:grid;gap:6px;margin-top:6px}.fmm:empty{display:none}.fmm button{width:100%;text-align:left;font-size:15px}
+.err{color:var(--bad);font-weight:500;margin-top:10px}.err:empty{display:none}.fm>button{margin-top:14px}
+
+.kasa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px 48px;background:var(--soft);border-radius:16px;padding:20px;margin-bottom:34px}.kasa .n{font-size:44px;font-weight:600;line-height:1.05;letter-spacing:-.02em}
+.ch{display:grid;grid-template-columns:180px minmax(0,1fr) 210px;gap:6px 24px;align-items:center;padding:13px 0;border-top:1px solid var(--rule)}.ch h4{font-size:18px}
+.ch p{font-size:15px;color:var(--mute);line-height:1.4}.b{display:grid;gap:4px}.b div{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.3}
+.b i{flex:none;height:20px;border-radius:2px 5px 5px 2px;background:var(--lav)}.b .new i{background:var(--yel)}.b .new{font-weight:600}
+
+.ans button{margin-left:10px;font-size:14px;padding:4px 12px;min-height:36px}
+.tbl{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+nav.files{background:none;color:inherit}
+.files p{font-size:13px;color:var(--mute);margin:14px 0 4px}.files p:first-child{margin-top:0}
+.files button{display:block;width:100%;text-align:left;font-weight:400;font-size:15px;line-height:1.3;background:transparent;color:var(--ink);border:0;border-radius:8px;padding:8px 10px;min-height:40px}
+.files button:hover{background:var(--soft)}.files button[aria-pressed=true]{background:var(--lav);font-weight:600}
+.files small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:2px 9px;border-radius:6px;margin:6px 0 12px;background:var(--lav);color:var(--sheet)}.tag.our{background:var(--soft);color:var(--mute)}
+.was{display:grid;gap:4px;max-width:80ch;margin-bottom:14px;padding:10px 14px;border-left:4px solid var(--act);background:var(--soft);font-size:15px;line-height:1.4}.was b{font-weight:600}
+.shw{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;margin-bottom:18px;background:var(--bg)}
+table.sh{border-collapse:collapse;width:100%;font-size:14px;line-height:1.3}
+.sh th{background:var(--act);color:var(--on-act);font-weight:600;text-align:left;padding:9px 10px;white-space:nowrap;vertical-align:bottom}
+.sh td{border-top:1px solid var(--rule);border-right:1px solid var(--rule);padding:7px 10px;white-space:nowrap}.sh td:last-child{border-right:0}
+.sh td.n{text-align:right;font-variant-numeric:tabular-nums}.sh tr.nw td{background:var(--yel);color:var(--on-yel)}
+.fnote{font-size:14px;color:var(--mute);max-width:80ch;margin-top:-8px;margin-bottom:18px}
+.auto{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 0 4px;font-size:15px}.auto dt{color:var(--mute)}.auto dd{margin:0;font-weight:500}
+.fm .row button[aria-pressed=true]{background:var(--act);color:var(--on-act);border-color:var(--act)}
+.lab{font-weight:500;font-size:15px;margin:12px 0 6px}.pt{margin-top:10px}
+.yr div.off{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--rule) 5px 6px)}
+.src{margin-top:40px;display:grid;gap:14px;max-width:900px}.src .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px}.src .three p{font-size:15px;color:var(--mute);margin-top:4px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.chain li{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.3;flex:1 1 130px}.chain b{display:block;font-size:20px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;background:#00071a;color:#fff;padding:8px 8px 8px 18px;border-radius:24px;border:1px solid #4a5a42;font-size:15px;line-height:1.35}
+#toast:empty{display:none}#toast button{background:#dff0d5;color:#123000;border-color:#dff0d5;font-size:14px;padding:6px 12px}
+@media(prefers-reduced-motion:reduce){.slide,.ruler a{transition:none}}
+
+@media(max-width:940px){
+.kal,.spy,.kar{grid-template-columns:minmax(0,1fr)}
+.split.open>.l{display:none}.split:not(.open)>.p{display:none}
+.ch{grid-template-columns:minmax(0,1fr)}.tbl{grid-template-columns:minmax(0,1fr)}.files{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;margin-inline:-16px;padding:0 16px 6px}.files p{display:none}.files button{flex:none;width:auto;background:var(--soft)}.files small{display:none}}
+@media(min-width:941px){.back.n{display:none}.spy .p{position:sticky;top:16px}}
+@media(max-width:700px){
+.tabs{margin-inline:-16px;padding-inline:16px}
+.pick{display:flex}.cal{grid-template-columns:44px minmax(0,1fr)}.cal .c:not(.on){display:none}
+.two,.kasa,.day3,.src .three{grid-template-columns:minmax(0,1fr)}.ruler small{display:none}.ruler a{min-height:48px}
+.ruler a{padding:9px 6px 10px 8px}.bar{margin-bottom:10px;gap:6px}.bar button{font-size:14px;padding:6px 10px}.ans{font-size:15px;line-height:1.4;padding:9px 14px}main{padding-top:20px}.head{margin-bottom:16px}}
+@media(max-width:420px){nav .w{padding-inline:8px}.ruler a{padding:9px 3px 10px 4px}.ruler b{font-size:12.5px}}
+h1,h2,h3{font-family:"Montserrat Alternates",Montserrat,sans-serif}
+#toast button{flex:none}@media(max-width:420px){.ruler b{font-size:11.5px}}
+/* зелене - записати, малинове - подзвонити, світле - що зараз відкрито */
+.bar button[aria-pressed=true],.fm .row button[aria-pressed=true]{background:var(--lav);color:var(--ink);border-color:var(--act)}
+button[data-a=call],button[data-a=ring]{background:var(--rasp);border-color:var(--rasp);color:var(--bg)}
+button[data-a=supk]{background:transparent;color:var(--ink);border-color:var(--rule)}
+.new{margin-bottom:22px}button[data-a=addopen]:not(.line){font-size:18px;min-height:54px;padding:10px 26px}
+.ev.f.y,.sl button{background:var(--act);color:var(--on-act);border-color:var(--act)}.ev.f.y:hover,.sl button:hover{border-color:var(--ink)}
+.bk{background:var(--lav);color:var(--ink)}.bk button{color:var(--ink);border-color:var(--act)}
+.dates button{font-size:15px;padding:6px 13px}.dt{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}.dt input{min-height:44px;padding:6px 10px;border:2px solid var(--rule);border-radius:10px;background:var(--bg);font-size:16px}
+.dayh{display:flex;align-items:center;gap:10px;margin:18px 0 14px}.dayh h3{font-size:22px;min-width:9.5em;text-align:center}.dayh button{font-size:22px;line-height:1;padding:4px 16px}
+main:has(.kal){max-width:1560px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.kal{grid-template-columns:minmax(0,1fr)}.kal>.l{display:grid;grid-template-columns:236px minmax(0,1fr);gap:24px;align-items:start}
+.kal aside{display:grid;gap:22px}.mt{display:flex;align-items:center;gap:4px;margin-bottom:6px}.mt h4{flex:1}.mt button{border-color:transparent;min-height:36px;padding:4px 10px;font-size:14px}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px}.mg span{color:var(--mute);padding:4px 0}.mg button{min-height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);font-weight:500;font-size:13px;aspect-ratio:1}
+.mg button:hover:enabled{background:var(--soft)}.mg button:disabled{color:var(--mute);opacity:.55}.mg button[aria-pressed=true]{background:var(--lav);font-weight:600}.mg button.td{background:var(--act);color:var(--on-act)}
+.gb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}.gb h3{flex:1 1 200px;font-size:22px}.ar{display:flex}.ar button{border-color:transparent;font-size:24px;line-height:1;padding:4px 14px}
+.vw{display:flex}.vw button{border-radius:0;margin-left:-2px;font-size:15px;padding:6px 14px}.vw button:first-child{border-radius:10px 0 0 10px}.vw button:last-child{border-radius:0 10px 10px 0}
+.vw button[aria-pressed=true],.gb>button[aria-pressed=true]{background:var(--lav);border-color:var(--act);z-index:1}
+button[data-a=side]{background:var(--rasp);border-color:var(--rasp);color:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;padding:10px 12px 10px 16px;min-height:50px;margin-top:-12px}.cnt{background:var(--bg);color:var(--rasp);border-radius:12px;min-width:26px;padding:1px 7px;font-size:14px;text-align:center}
+.gcal{overflow:auto;border:1px solid var(--rule);border-radius:12px;max-height:max(560px,calc(100vh - 150px));position:relative}
+.gin{display:grid}.gh{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--rule);border-left:1px solid var(--rule)}.gt0{left:0;z-index:5;border-left:0}
+.gh button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;height:100%;border:0;border-radius:0;background:none;color:var(--ink);padding:8px 9px;text-align:left;font-size:14px;line-height:1.25}.gh button:hover:enabled{background:var(--soft)}
+.gh i{display:block;flex:none;height:4px;border-radius:2px;background:oklch(.6 .12 var(--h));margin-bottom:6px}.gh b{display:block;font-weight:600}.gh small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.gh .td b{color:var(--act)}[id^=wd-] b{font-size:22px}
+.gtm{position:sticky;left:0;z-index:3;background:var(--bg)}.gtm span{position:absolute;right:7px;font-size:13px;color:var(--mute);transform:translateY(2px)}
+.gco{position:relative;border-left:1px solid var(--rule);background:repeating-linear-gradient(var(--rule) 0 1px,transparent 1px 78px)}.cls{padding:12px 8px;font-size:13px;color:var(--mute)}
+.gev{position:absolute;left:3px;right:5px;min-height:0;display:block;text-align:left;border:0;border-left:4px solid oklch(.6 .12 var(--h));border-radius:6px;padding:4px 7px;font-size:13px;font-weight:400;line-height:1.25;overflow:hidden;color:var(--ink);background:light-dark(oklch(.94 .045 var(--h)),oklch(.33 .05 var(--h)))}
+.gev b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gev span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kal aside button[data-a=addopen]{font-size:16px;padding:10px 12px}button.gev:hover{box-shadow:inset 0 0 0 2px var(--ink)}.gev[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--act)}
+.gev.yy{background:var(--yel);color:var(--on-yel);border-color:var(--rasp)}.gev.dn,.gev.bz{background:var(--soft);color:var(--mute);border-color:var(--rule)}
+.gev.fr{background:none;border-color:transparent;color:var(--mute)}.gev.fr b{font-weight:400;font-size:13px}.gev.fr:hover,.gev.fr:focus-visible{background:var(--lav);color:var(--ink)}
+.gev.no{background:var(--bg);border:2px dashed var(--act)}.gev.no b{display:inline}.gev.go{background:var(--act);color:var(--on-act);border-color:var(--act)}
+.mgr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.mh{padding:8px;font-size:13px;color:var(--mute);text-align:center}
+.mc{display:flex;flex-direction:column;gap:3px;align-items:stretch;justify-content:flex-start;text-align:left;min-height:118px;padding:7px;border:0;border-top:1px solid var(--rule);border-left:1px solid var(--rule);border-radius:0;background:none;color:var(--ink);font-weight:400}.mc:nth-child(7n+1){border-left:0}
+.mc>b{font-weight:600;font-size:15px}button.mc:hover{background:var(--soft)}.mc.td>b{background:var(--act);color:var(--on-act);border-radius:12px;padding:0 8px;align-self:flex-start}.mc.out>b,.mc.off>b{color:var(--mute);font-weight:400}.mc.off{background:var(--soft)}
+.mc small{font-size:13px;color:var(--mute);line-height:1.25}.mc small.ok{color:var(--ok)}.chip{font-size:13px;line-height:1.35;padding:1px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:light-dark(oklch(.92 .055 var(--h)),oklch(.36 .06 var(--h)))}
+.sdr{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--mute);background:var(--bg);font-size:16px}
+@media(max-width:940px){.kal,.kal>.l{grid-template-columns:minmax(0,1fr)}.mini{max-width:340px}}
+@media(max-width:700px){.mc{min-height:64px;padding:5px 3px;font-size:13px}.mc .chip,.mc small:not(.ok){display:none}.mc small.ok{font-size:0}.mc small.ok::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--ok)}.gb h3{flex-basis:100%;order:3}}
+.kal aside,.gm{position:relative}.pop{position:absolute;z-index:20;width:380px;background:var(--bg);border:1px solid var(--rule);box-shadow:0 14px 40px light-dark(rgb(0 7 26/.2),rgb(0 0 0/.6))}
+.kal aside .pop{top:120px;left:0}.pop.rt{top:0;right:0}.pop.lf{top:0;left:0}.bk0{margin-bottom:18px}
+.it button.nm{display:block;border:0;background:none;color:var(--ink);padding:0;min-height:28px;font-size:16px;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--act);text-underline-offset:4px}.it button.nm:hover{color:var(--act)}
+@media(max-width:940px){.pop,.pop.rt,.pop.lf,.kal aside .pop{left:0;right:0;width:auto}}
+.grp{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}.gs{display:flex;flex-wrap:wrap;gap:6px}.gs button{font-size:15px;padding:6px 14px;border-radius:22px}.gs button span{font-weight:400;color:var(--mute);margin-left:3px}
+.gs button[aria-pressed=true],.tv button[aria-pressed=true]{background:var(--lav);border-color:var(--act)}.gs button[aria-pressed=true] span{color:var(--ink)}.grp .sdr{flex:0 1 270px;width:auto;min-width:0;min-height:44px;font-size:15px;margin-left:auto}
+button.gn[data-a]{background:var(--act);border-color:var(--act);color:var(--on-act)}button.rs{background:transparent;border-color:var(--rasp);color:var(--rasp)}button.rs:hover{background:var(--rasp);color:var(--bg)}
+.tv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}.tv span{color:var(--mute);margin-right:4px}.tv button{font-size:14px;padding:4px 11px;min-height:38px}.pop .tv span{flex-basis:100%}
+.tt{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:22px}.tt h3{flex:1 1 240px;font-size:28px}
+.tsk button.nm{display:block;border:0;background:none;color:var(--ink);padding:0;min-height:28px;font-size:16px;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--act);text-underline-offset:4px}.tsk button.nm:hover{color:var(--act)}
+.sg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.sg button{font-size:16px;padding:8px 16px}.sg button[aria-pressed=true]{background:var(--lav);border-color:var(--act)}.sg .n{font-weight:400;margin-left:4px}
+.scr{max-width:860px}.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule)}.tr p,.brd p{font-size:15px;line-height:1.4;color:var(--mute)}.tr b,.brd li b{font-weight:600}
+.tr.act,.it.act{border:2px solid var(--act);border-radius:14px;padding:16px;margin:10px 0}.tr>button{min-width:170px}
+.st{display:inline-block;font-size:14px;font-weight:600;color:var(--rasp)}.st.ok{color:var(--ok)}li.dn button.nm{text-decoration-color:var(--rule);color:var(--mute)}
+.chn{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:14px;margin-top:10px;display:grid;gap:12px;min-width:0}.chn ol{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:0;margin:0;counter-reset:s}.chn ol li{counter-increment:s;font-size:14px;color:var(--mute);background:none;border:0;padding:0}.chn ol li::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--rule);margin-right:7px;font-size:13px}
+.chn ol li.on{color:var(--ink);font-weight:600}.chn ol li.on::before,.chn ol li.dn::before{background:var(--act);border-color:var(--act);color:var(--on-act)}.chn p.big{font-size:22px;font-weight:600;color:var(--ink)}.chn .row button{font-size:15px;padding:8px 14px}
+.brd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}.brd section{background:var(--soft);border-radius:14px;padding:14px;min-width:0}.brd h4{display:flex;justify-content:space-between}.brd .chn h4{display:block}.brd h4 span{font-weight:400}.brd section>ul{display:grid;gap:10px}.brd .cd,.brd li.no{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:12px;min-width:0}.brd .cd.act{border:2px solid var(--act)}.brd li.no{background:none;border-style:dashed;font-size:14px}.brd .cd>button{width:100%;margin-top:10px;font-size:15px;padding:6px 10px}.brd .chn section{background:none;padding:0}
+@media(max-width:940px){.brd{grid-template-columns:minmax(0,1fr)}.grp .sdr{margin-left:0;flex:1 1 100%}}
+@media(max-width:560px){.tr{grid-template-columns:minmax(0,1fr)}.sg button{font-size:14px;padding:8px 11px}}
+:root .an{display:inline-block;font-size:14px;font-weight:600;line-height:1.35;padding:2px 10px;border-radius:12px;background:var(--lav);color:var(--ink)}.an.half{background:var(--yel);color:var(--on-yel)}.an.none{background:none;padding-inline:0;font-weight:400;color:var(--mute)}
+.ptop{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:14px}.ptop .find{flex:1 1 320px;max-width:560px}.pcnt{margin-bottom:6px}
+.pl li,.plh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr) 120px;gap:4px 18px;align-items:center;border-bottom:1px solid var(--rule);padding:9px 0}.plh{font-size:14px;color:var(--mute);margin-top:10px}.pl li.mut{display:block;padding:16px 0}
+.pl .nm{border:0;background:none;color:var(--ink);padding:0;text-align:left;font-size:17px;text-decoration:underline;text-decoration-color:var(--act);text-underline-offset:4px}.pl .nm:hover{color:var(--act)}.pl li>button:last-child{font-size:15px;padding:6px 12px}
+.fmm .fd{display:grid;gap:3px;justify-items:start}.fmm .fd span{font-weight:400}.fmm .fd .an{font-size:13px}
+@media(max-width:820px){.plh{display:none}.pl li{grid-template-columns:minmax(0,1fr) auto}.pl li>*{grid-column:1}.pl li>button:last-child{grid-column:2;grid-row:1/span 4}}
+.bd{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:light-dark(rgb(0 7 26/.28),rgb(0 0 0/.55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}html:has(.bd){overflow:hidden}
+.bd .pop.mod{position:static;width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;box-shadow:0 24px 70px rgb(0 7 26/.35)}.bd .modh{display:flex;gap:12px;align-items:center;justify-content:space-between}.bd .modh h3{font-size:24px}
+#sheet h3{margin-bottom:14px}
+.thd{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}.shb{margin-bottom:14px}.shb button{font-size:15px;padding:6px 14px}
+.sh td.ed,.sh th.ed{padding:0}.sh td.ed input,.sh td.ed select,.sh th.ed input{width:100%;min-width:108px;min-height:40px;border:0;border-radius:0;background:transparent;color:inherit;padding:7px 10px;font-size:14px}.sh td.n input{text-align:right}.sh td.ed select option{color:#00071a;background:#fff}
+.sh td.ed{background:var(--bg);box-shadow:inset 0 0 0 1px var(--act)}.sh td input:focus,.sh td select:focus{outline:3px solid var(--rasp);outline-offset:-3px}.sh th.ed input{font-weight:600;border-bottom:2px solid currentColor}.sh th.ed>div{display:flex}
+.sh .x{min-height:40px;min-width:40px;padding:0;border:0;background:none;color:inherit;font-size:20px;line-height:1}.sh .x:hover{color:var(--rasp)}.sh th .x:hover{color:inherit;opacity:.7}.tname{font-size:20px;font-weight:600;min-height:46px;width:100%;max-width:420px;padding:6px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);margin-bottom:14px}
+.fh{display:flex;align-items:center;justify-content:space-between;gap:8px}.sh .fb{flex:none;display:grid;place-items:center;width:32px;min-height:32px;padding:0;border:0;border-radius:6px;background:none;color:inherit}.fb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.sh .fb:hover,.sh .fb[aria-expanded=true]{box-shadow:inset 0 0 0 2px currentColor}.sh .fb.on{background:var(--on-act);color:var(--act)}.fb.on svg{fill:currentColor}th[aria-sort=ascending] .fb,th[aria-sort=descending] .fb{width:auto;padding:0 6px;grid-auto-flow:column;gap:3px}th[aria-sort=ascending] .fb::after{content:"\2191"}th[aria-sort=descending] .fb::after{content:"\2193"}
+#sheet{position:relative}.fmenu{position:absolute;z-index:8;width:300px;max-width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:14px;display:grid;gap:10px;box-shadow:0 14px 40px light-dark(rgb(0 7 26/.24),rgb(0 0 0/.6))}.fmenu .row button{flex:1 1 auto;font-size:14px;padding:5px 10px;min-height:40px}.fmenu button[aria-pressed=true]{background:var(--lav);border-color:var(--act)}
+#fvl{max-height:210px;overflow:auto;border-block:1px solid var(--rule);padding-block:4px}#fvl label{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px;line-height:1.3;cursor:pointer}#fvl input{width:18px;height:18px;flex:none;accent-color:var(--act)}
+.sh td.lk{color:var(--mute)}.shw{position:relative}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Прототип для Мініполікліники</h1><p>VardiTech. Ціни консультацій і супроводу - із сайту клініки. Лікарі, діти, записи, графік і дзвінки вигадані, повідомлення нікому не йдуть.</p><button class="line" id="reset">Почати спочатку</button></div></header>
+<nav aria-label="Розділи"><div class="w"><div class="ruler" id="ruler"></div></div></nav>
+<div class="w" id="oldw"><div class="tabs" id="tabs"></div><p class="ans" id="ans" aria-live="polite"></p></div>
+<main class="w" id="main"></main>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const pl=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const M=t=>{const[a,b]=t.split(':');return a*60+ +b},T=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const uah=n=>n.toLocaleString('uk-UA',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})+' грн';
+
+const VIEWS=[['kalendar','Записи, дзвінки і справи','Календар'],['patsienty','Пошук і річна оплата','Пацієнти'],['analityka','Каса і реклама','Аналітика'],['tablytsi','Ваші Google-таблиці','Таблиці']];
+// лікарі вигадані; спеціальності й ціни консультацій - із сайту клініки, 22.12.2026; розподіл лікарів по відділеннях - припущення
+const DR=[['Педіатр 1','педіатриня, засновниця','Педіатр'],['Педіатр 2','педіатриня','Педіатр'],['Педіатр 3','педіатриня','Педіатр'],['Педіатр 4','педіатриня, неонатологиня','Педіатр'],['Педіатр 5','педіатриня','Педіатр'],['Педіатр 6','педіатриня, грудне вигодовування','Педіатр','Шептицький'],['Педіатр 7','педіатриня, грудне вигодовування','Педіатр'],['Педіатр 8','педіатриня','Педіатр'],
+ ['Дерматолог 1','дерматологиня, педіатриня, сон','Дерматолог'],['Алерголог 1','алергологиня, педіатриня, грудне вигодовування','Алерголог'],['Невролог 1','неврологиня','Невролог'],['Ортопед 1','ортопед-травматолог','Ортопед'],['Лікар УЗД 1','лікарка УЗД','УЗД'],['Лікар УЗД 2','лікарка УЗД, дієтолог','УЗД'],['Лікар ЕХО 1','УЗД серця, кардіохірург','ЕХО'],['Психолог 1','психологиня','Психолог'],['ЛОР-лікар','імені на сайті немає','ЛОР-лікар','Винники'],['Виїзний прийом','педіатр додому','Виїзний прийом']]
+ .map((d,i)=>({n:d[0],t:d[1],sp:d[2],cl:d[3]||'Львів',h:80+i*7%18*12}));
+const GR=[['p','Педіатри',[0,1,2,3,4,5,6,7]],['s','Вузькі спеціалісти',[8,9,10,11,15,16]],['u','УЗД і ЕХО',[12,13,14]],['v','Виїзд',[17]],['all','Усі',DR.map((d,i)=>i)]];
+const grOf=i=>GR.find(g=>g[2].includes(i))[0];
+const DAYS=[{n:'Сьогодні, 11 січня',s:'сьогодні',d:'11 січня',num:11},{n:'Завтра, 12 січня',s:'завтра',d:'12 січня',num:12}];
+const WS=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const TM=c=>c===16?['10:00','10:40','11:20','12:00','14:00','14:40','15:20','16:00']:c===17?['12:00','12:30','13:00','13:30','15:00','15:30','16:00']:['9:00','9:40','10:20','11:20','12:00','13:00','14:20','15:00','15:40','16:40','17:20'];
+const MONS=['лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру','січ'];
+const PR0={'Педіатр':['Консультація педіатра',1050],'ЛОР-лікар':['Консультація отоларинголога',1150],'Невролог':['Консультація невролога',1150],'Ортопед':['Консультація ортопеда',1350],'Дерматолог':['Консультація дерматолога',1150],'Алерголог':['Консультація алерголога',1150],
+ 'УЗД':['УЗД органів черевної порожнини',950],'ЕХО':['Ехокардіографія (ЕХО)',1050],'Психолог':['Консультація психолога',1600],'Виїзний прийом':['Виїзна консультація педіатра',2500],
+ blood:['Загальний аналіз крові',250],vac:['Щеплення, робота медсестри',300],doc:['Довідка в садочок',200]};
+
+const PRICE=new Proxy({},{get:(_,k)=>S.price[k]}); // прайс живе у стані, бо його можна редагувати
+const DOCS=[...new Set(DR.map(d=>d.sp))];
+const TODAY='2027-01-11',CLS=['Львів','Винники','Шептицький'],HOW=['Термінал','Готівка','На рахунок'],PK=['Рік одразу','Двома внесками'];
+const fd=s=>s.split('-').reverse().join('.');
+const shift=(s,m,d)=>{const x=new Date(s+'T12:00:00Z');x.setUTCMonth(x.getUTCMonth()+m);x.setUTCDate(x.getUTCDate()+(d||0));return x.toISOString().slice(0,10)};
+const mi=s=>(+s.slice(0,4)-2026)*12+ +s.slice(5,7)-2;
+const vg=a=>a<1?'до року':a<6?'1-6 років':'6-18 років',vgp=(a,tp)=>(tp==='новий'?[9500,6500,4800]:[7900,5500,4000])[a<1?0:a<6?1:2];
+const dog=(id,k,cl,pk,st,price,parts,tp)=>({id,k,cl,pk:PK[pk],vg:'',tp:tp||'новий',price,st,en:shift(st,12,-1),parts:parts.map(p=>({d:p[0],sum:p[1],pd:p[2]?{at:p[2],how:p[3]}:null}))});
+
+// дні наперед: розклад будується, коли дату відкрили
+const WD=['Неділя','Понеділок','Вівторок','Середа','Четвер',"П'ятниця",'Субота'],MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const ds=n=>shift(TODAY,0,n),off=x=>Math.round((Date.parse(x)-Date.parse(TODAY))/864e5),wd=n=>new Date(ds(n)+'T12:00:00Z').getUTCDay();
+const LAST=off(shift(TODAY,12)),inM=m=>{const n=off(shift(TODAY,m));return wd(n)?n:n+1};
+const AHEAD=[[1,'Через місяць'],[3,'Через 3 місяці'],[6,'Через пів року']];
+const dy=n=>{if(DAYS[n])return DAYS[n];const[y,m,d]=ds(n).split('-').map(Number),t=d+' '+MG[m-1]+(y===2027?'':' '+y);return DAYS[n]={n:WD[wd(n)]+', '+t,s:t,d:t,num:d}};
+// вільний час не зберігаємо: рахуємо з графіка, у стан потрапляє лише записане
+const slot=(n,c,t)=>{const busy=n<2?0:n<14?6:n<45?3:n<100?1:0;return {id:`w${n}_${c}_${t.replace(':','')}`,day:n,col:c,len:c===17?30:40,t,k:'',st:(n*7+c*5+M(t)/10)%10<busy?'busy':'free',items:[DR[c].sp],pay:0}};
+const vis=n=>{
+ if(!wd(n))return [];const own=S.visits.filter(v=>v.day===n);
+ return own.concat(DR.flatMap((d,c)=>{const o=own.filter(v=>v.col===c);return TM(c).map(t=>slot(n,c,t)).filter(e=>{const a=M(e.t),z=a+e.len;return !(wd(n)===6&&(a<600||z>840))&&!o.some(v=>M(v.t)<z&&M(v.t)+v.len>a)})}));
+};
+
+const start=()=>{
+ const kid=(n,a,ph,src,h)=>({n,a,ph:ph&&'067 ххх хх '+ph,src,h:h||[[3,'Педіатр',1050],[8,'Педіатр',1050]],ns:0});
+ const V=(day,col,len,rows)=>rows.map(r=>({id:'v'+day+col+r[0].replace(':',''),day,col,len,t:r[0],k:r[1],st:r[2],items:[DR[col].sp],pay:0}));
+ const NM=['Анна','Максим','Софійка','Давид','Ева','Лука','Мілана','Тимофій','Емілія','Захар','Орися','Макар','Дарина','Северин','Вероніка','Юліан','Катруся','Остап','Меланія','Арсен','Стефа','Любомир','Христя','Адам','Ярина','Іларіон','Квітка','Назарій','Магда','Мирон','Амалія','Радомир','Лія','Святослав','Аврора','Зеновій','Іванка','Нестор','Діана','Орест','Іванна','Ілля','Рута','Олекса','Соня'];
+ const xk={},xv=[];let xi=0;
+ DR.forEach((d,c)=>{if(c===0||c>15)return;[[0,3+c%2],[0,6+c%4],[1,1+c%5]].forEach(([day,i])=>{if(c===10&&day)return;const id='x'+xi,t=TM(c)[i];xk[id]=kid(NM[xi%45],(xi*5)%14,String(10+(xi*37)%89),['Рекомендація','Instagram','Сайт','Facebook','Контекстна реклама'][xi%5]);xv.push({id:'v'+day+c+t.replace(':',''),day,col:c,len:40,t,k:id,st:day?'wait':'yes',items:[d.sp],pay:0});xi++})});
+ const D=[dog('С-0097','marichka','Винники',1,'2026-07-11',6500,[['2026-07-11',3250,'2026-07-11','Термінал'],['2027-01-11',3250,TODAY,'Готівка']]),dog('С-0103','eva','Львів',0,'2026-08-14',6500,[['2026-08-14',6500,'2026-08-14','Термінал']]),
+  dog('С-0108','danylo','Львів',1,'2026-07-11',6500,[['2026-07-11',3250,'2026-07-11','Термінал'],['2027-01-11',3250]]),dog('С-0112','artem','Львів',0,'2026-09-03',6500,[['2026-09-03',6500,'2026-09-03','Готівка']]),
+  dog('С-0131','marta','Шептицький',1,'2026-10-05',4800,[['2026-10-05',2400,'2026-10-05','На рахунок'],['2027-04-05',2400]])];
+ D.forEach(d=>d.vg=d.k==='marta'?'6-18 років':'1-6 років');
+ return {v:'kalendar',day:0,doc:0,min:585,vw:'day',dr:0,grp:'p',one:null,tv:'scr',from:null,act:null,mo:null,sd:0,sel:null,open:false,book:null,tab:null,q:'',log:[],form:{n:'',a:'',ph:'',src:''},nw:false,fq:'',pf:'all',price:JSON.parse(JSON.stringify(PR0)),own:[],xc:{},ed:false,nt:null,fl:{},fm:null,fs:'',pid:0,err:'',sf:null,sh:'pay',cl:'Усі клініки',dogs:D,
+ pays:[{id:'a1',at:'8:40',cl:'Шептицький',k:'denys',it:'Дитячий крем',dc:'',st:'повторний',sid:'',q:2,ds:10,how:'Термінал',sum:342,adm:'Адміністратор 2',nt:'товар',kd:'t'},
+  {id:'a2',at:'9:15',cl:'Винники',k:'marichka',it:'Річний супровід, 2-й внесок',dc:'Педіатр',st:'супровід',sid:'С-0097',q:1,ds:0,how:'Готівка',sum:3250,adm:'Адміністратор 3',nt:'',kd:'s'}],
+ kids:{
+ sofia:kid('Софія',6,'11','Рекомендація',[[1,'Педіатр',1050],[5,'ЛОР-лікар',1150],[10,'Педіатр',1300]]),
+ artem:kid('Артем',2,'23','Instagram',[[7,'Педіатр',0],[8,'Педіатр',0],[8,'Аналіз крові',250],[9,'Педіатр',0],[10,'Педіатр',0],[10,'Щеплення',300]]),
+ eva:kid('Єва',1,'35','Рекомендація',[[6,'Педіатр',0],[7,'Педіатр',0],[8,'Педіатр',0],[10,'Педіатр',0]]),
+ danylo:{...kid('Данило',5,'47','Сайт',[[7,'Педіатр',0],[7,'Довідка в садочок',200],[8,'Педіатр',0],[9,'Педіатр',0],[9,'Педіатр',0],[10,'ЛОР-лікар',1150],[10,'Педіатр',0]]),ns:1},
+ zlata:kid('Злата',3,'52','Facebook'),tymur:kid('Тимур',8,'60','Рекомендація'),nazar:kid('Назар',7,'14','Сайт'),polina:kid('Поліна',4,'29','Instagram'),lev:kid('Лев',9,'31','Рекомендація'),alisa:kid('Аліса',5,'44','Контекстна реклама'),
+ matviy:kid('Матвій',3,'58','Рекомендація'),solomia:kid('Соломія',2,'63','Instagram'),ostap:kid('Остап',6,'70','Сайт'),mia:kid('Мія',4,'76','Рекомендація'),
+ yurko:kid('Юрко',5,'81','Сайт'),vira:kid('Віра',2,'83','Instagram'),marta:kid('Марта',7,'85','Рекомендація',[[2,'Педіатр',1050],[8,'Педіатр',0],[9,'Невролог',1150],[10,'Педіатр',0]]),
+ marichka:kid('Марічка',4,'12','Рекомендація',[[5,'Педіатр',0],[7,'Педіатр',0],[9,'Педіатр',0],[10,'Педіатр',0]]),denys:kid('Денис',6,'27','Instagram'),hordiy:kid('Гордій',3,'87','Facebook'),ivan:kid('Іван',6,'89','Сайт'),liza:kid('Ліза',8,'90','Рекомендація'),roman:kid('Роман',4,'92','Instagram'),nastia:kid('Настя',5,'94','Сайт'),platon:kid('Платон',9,'96','Рекомендація'),
+ marko:kid('Марко',4,'42','Instagram',[]),uliana:kid('Уляна',2,'18','Контекстна реклама',[]),bohdan:kid('Богдан',3,'05','Сайт',[]),
+ nika:kid('Ніка',2,'21','Рекомендація'),oles:kid('Олесь',5,'39','Сайт'),ustym:kid('Устим',7,'66','Instagram'),...xk},
+ visits:[
+ ...V(0,0,40,[['9:00','sofia','yes'],['9:40','artem','yes'],['10:20','eva','no'],['11:20','danylo','yes'],['12:00','zlata','yes'],['13:00','tymur','yes']]),
+ ...V(0,16,40,[['10:00','nazar','yes'],['10:40','polina','yes'],['11:20','lev','yes'],['12:00','alisa','yes']]),
+ ...V(0,17,30,[['12:00','matviy','yes'],['12:30','solomia','yes'],['13:00','ostap','yes'],['13:30','mia','yes']]),
+ ...V(1,0,40,[['9:00','yurko','wait'],['9:40','vira','wait'],['12:00','marta','wait'],['13:00','hordiy','wait']]),
+ ...V(1,16,40,[['10:00','ivan','wait'],['11:20','liza','wait'],['12:00','roman','wait']]),
+ ...V(1,10,40,[['9:40','nastia','wait'],['11:20','platon','wait']]),...xv],
+ calls:[{id:'c1',k:'marko',x:'Пропущений дзвінок, субота, 21:40',s:'open'},{id:'c2',k:'uliana',x:'Пропущений дзвінок, неділя, 10:15',s:'open'},{id:'c3',k:'bohdan',x:'Заявка з сайту, неділя, 19:02',s:'open'},{id:'c4',k:'eva',x:'Мама скасувала візит сьогодні о 10:20, просила передзвонити',s:'open'}],
+ wait:[{k:'nika',d:'Педіатр',x:'будь-який ранок',cl:'Львів'},{k:'oles',d:'Педіатр',x:'до 12:00',cl:'Львів'},{k:'ustym',d:'ЛОР-лікар',x:'після 10:30',cl:'Винники'}]};
+};
+let S=start(),prev=null,timer=0;
+const visit=id=>S.visits.find(v=>v.id===id)||(m=>m?slot(+m[1],+m[2],m[3].slice(0,-2)+':'+m[3].slice(-2)):undefined)(/^w(\d+)_(\d+)_(\d+)$/.exec(id||'')),call=id=>S.calls.find(c=>c.id===id),doc=v=>DR[v.col].sp,dfull=v=>v.col>15?DR[v.col].n:DR[v.col].n+', '+DR[v.col].t.split(',')[0];
+const age=k=>k.a?pl(k.a,'рік','роки','років'):'до року',who=id=>`${S.kids[id].n}, ${age(S.kids[id])}`;
+const isFree=v=>v.st==='free'||v.st==='no',begun=v=>v.day===0&&M(v.t)<=S.min,ended=v=>v.day===0&&M(v.t)+v.len<=S.min;
+const dogOf=k=>S.dogs.find(d=>d.k===k&&d.en>=TODAY),live=k=>{const d=dogOf(k);return d&&d.st<=TODAY?d:null};
+const bySup=v=>{const t=ds(v.day);return doc(v)==='Педіатр'&&S.dogs.some(d=>d.k===v.k&&d.st<=t&&d.en>=t)},clv=v=>DR[v.col].cl;
+const stOf=k=>live(k)?'супровід':S.kids[k].h.some(x=>DOCS.includes(x[1]))?'повторний':'новий',tpOf=k=>S.dogs.some(d=>d.k===k)?'продовження':'новий';
+const inDog=(k,g)=>S.kids[k].h.filter(x=>DOCS.includes(x[1])&&(!g||x[0]>=mi(g.st)));
+const prow=o=>({id:'p'+ ++S.pid,at:T(S.min),q:1,ds:0,adm:'Адміністратор 1',nt:'',sid:'',dc:'',kd:'p',nw:1,...o});
+const cost=v=>v.items.reduce((a,i)=>a+(PRICE[i]===PRICE[doc(v)]&&bySup(v)?0:PRICE[i][1]),0);
+const kidVisit=k=>S.visits.find(v=>v.k===k&&!isFree(v)),kidCall=k=>S.calls.find(c=>c.k===k&&c.s!=='done');
+const STT={yes:'записано',wait:'записано',sent:'записано'};
+const mark=v=>v.st==='busy'?'зайнято':isFree(v)?'вільно':v.st==='ns'?'не прийшли':v.pay?(v.pay.sum?'оплачено '+uah(v.pay.sum):'візит за супроводом'):ended(v)?'прийняти оплату':begun(v)?'на прийомі':STT[v.st];
+
+const tasks=()=>{
+ const o=[];
+ S.visits.forEach(v=>{
+  if(v.day)return;
+  if(!isFree(v)&&ended(v)&&!v.pay&&v.st!=='ns')o.push({p:1,f:'pay',k:v.k,v:v.id,t:'Прийняти оплату',x:`Візит о ${v.t} закінчився`,e:'зараз'});
+  if(v.st==='no'&&S.wait.some(w=>w.d===doc(v)))o.push({p:3,f:'wait',v:v.id,t:'Віддати вільний час',x:`${dfull(v)}, ${v.t}. У листі очікування: ${S.wait.filter(w=>w.d===doc(v)).length}`,e:'до '+v.t});
+ });
+ S.calls.filter(c=>c.s!=='done').forEach(c=>o.push({p:4,f:'call',k:c.k,c:c.id,t:c.s==='talk'?'Обрати час':'Передзвонити',x:c.x,e:c.s==='talk'?'взяли слухавку':c.tries?'не взяли слухавку':S.kids[c.k].src}));
+ S.dogs.forEach(d=>{const p=d.parts.find(p=>!p.pd&&p.d<=TODAY);if(p)o.push({p:6,f:'sup',k:d.k,t:'Внесок за супровід',x:`${uah(p.sum)}, ${p.d===TODAY?'сьогодні':'з '+fd(p.d)}`,e:'до вечора'})});
+ return o.sort((a,b)=>a.p-b.p);
+};
+const same=(a,b)=>a&&b&&a.f===b.f&&a.k===b.k&&a.v===b.v&&a.c===b.c;
+
+const btn=(a,i,x,c,o)=>`<button id="${a}-${i}" data-a="${a}" data-i="${i}"${c?` class="${c}"`:''}${o||''}>${x}</button>`;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SRC=['Instagram','Facebook','Сайт','Контекстна реклама','Рекомендація','Інше'];
+const slotOf=()=>{const v=S.sel&&S.sel.v&&visit(S.sel.v);return v&&isFree(v)&&!begun(v)?v:null};
+const nextOf=k=>S.visits.filter(v=>v.k===k&&!isFree(v)&&!begun(v)).sort((a,b)=>a.day-b.day||M(a.t)-M(b.t))[0];
+const annual=k=>{
+ const g=dogOf(k),z=g?g.parts.filter(p=>p.pd).reduce((a,p)=>a+p.sum,0):0,nx=g&&g.parts.find(p=>!p.pd);
+ const [c,x]=!g?['none','Річної оплати немає']:nx?['half',`Річна оплата: частково, ${z.toLocaleString('uk-UA')} з ${uah(g.price)}. Внесок ${nx.d===TODAY?'сьогодні':(nx.d<TODAY?'з ':'до ')+fd(nx.d)}`]:['ok',`Річна оплата: є, до ${fd(g.en)}`];
+ return `<span class="an ${c}">${x}</span>`;
+};
+const search=t=>{
+ const q=t.trim().toLowerCase(),d=q.replace(/\D/g,''),num=/^[\d\s()+-]+$/.test(q);
+ return Object.keys(S.kids).filter(k=>{const o=S.kids[k],h=o.ph.replace(/\D/g,'');return !q||(num?d&&(h.endsWith(d)||d.length>3&&h.includes(d)):o.n.toLowerCase().split(/[\s-]+/).some(w=>w.startsWith(q))||o.n.toLowerCase().startsWith(q))}).sort((a,b)=>S.kids[a].n.localeCompare(S.kids[b].n,'uk')||S.kids[a].a-S.kids[b].a);
+};
+const hit=(k,v)=>`<li>${btn('addold',k,`<b>${esc(who(k))}</b><span>${esc(S.kids[k].ph)}</span>${annual(k)}`,'line fd',` data-v="${v?v.id:''}"`)}</li>`;
+const matches=()=>{const v=slotOf(),l=S.form.n.trim().length<2?[]:search(S.form.n).slice(0,3);return l.length?`<li class="sm mut">Уже є в базі. Якщо це вона чи він, оберіть, щоб не створити дубль:</li>${l.map(k=>hit(k,v)).join('')}`:''};
+const found=()=>{
+ if(!S.fq.trim())return '<li class="sm mut">Введіть перші літери імені або останні цифри телефону.</li>';
+ const l=search(S.fq),v=slotOf();
+ return l.length?l.slice(0,5).map(k=>hit(k,v)).join('')+(l.length>5?`<li class="sm mut">Ще ${l.length-5}. Уточніть пошук.</li>`:''):'<li class="mut">Такої дитини в базі немає.</li>';
+};
+const B={
+ add(){
+  const f=S.form,v=slotOf(),here=S.v==='patsienty';
+  if(!S.nw&&!here)return `<section id="b-add">${v?'<h4>Записати дитину</h4>':''}<div class="fm"><label for="fq">Знайти в базі</label><input id="fq" type="search" autocomplete="off" placeholder="Ім'я або телефон мами" value="${esc(S.fq)}"><ul id="fr" class="fmm" aria-live="polite">${found()}</ul>${btn('nwopen','','Додати нову дитину','line')}</div></section>`;
+  return `<section id="b-add">${v?'<h4>Записати дитину</h4>':''}<div class="fm">
+  <label for="fn">Ім'я дитини</label><input id="fn" data-f="n" autocomplete="off" value="${esc(f.n)}"><ul id="fm" class="fmm" aria-live="polite">${matches()}</ul>
+  <div class="fr"><div><label for="fa">Вік</label><select id="fa" data-f="a"><option value="">Оберіть</option>${[...Array(18).keys()].map(i=>`<option value="${i}"${f.a===String(i)?' selected':''}>${i?pl(i,'рік','роки','років'):'до року'}</option>`).join('')}</select></div>
+  <div><label for="fp">Телефон мами</label><input id="fp" data-f="ph" type="tel" inputmode="tel" autocomplete="off" value="${esc(f.ph)}"></div></div>
+  <label for="fs">Звідки дізналися про клініку</label><select id="fs" data-f="src"><option value="">Оберіть</option>${SRC.map(x=>`<option${f.src===x?' selected':''}>${x}</option>`).join('')}</select>
+  <p class="err" id="fe" role="alert">${S.err}</p>${btn('addnew',v?v.id:'',v?`Записати на ${v.t}`:here?'Додати дитину':'Далі: обрати час')} ${here?'':btn('nwback','','Шукати в базі','line')}</div></section>`;
+ },
+ msg(v){
+  const d=dy(v.day),s=v.st==='sent',eve=v.day>1?'напередодні':'сьогодні';
+  return `<section class="msg" id="b-msg"><h4>SMS мамі</h4><div class="bub">${s?'Вас записано':'Нагадуємо про візит'}. ${who(v.k)}<br><b>${d.n}, ${v.t}</b><br>${dfull(v)}${v.col===17?'':', '+clv(v)}<br>Якщо не зможете прийти, зателефонуйте нам.</div>
+  <p class="sm mut">${s?'Надіслано одразу після запису.'+(v.day?` Нагадування піде ${eve} о 18:00.`:''):v.st==='wait'?`Піде само ${eve} о 18:00.`:'Надіслано вчора о 18:00.'} Це звичайна SMS, відповісти в ній не можна.</p>${begun(v)?'':`<div class="row" style="margin-top:10px">${btn('no',v.id,'Мама зателефонувала: не прийдуть','line')}</div>`}</section>`;
+ },
+ pay(v){
+  if(v.st==='ns')return `<section id="b-pay"><h4>Візит</h4><p class="big">Не прийшли</p><p class="sm mut" id="b-price">У візити не рахується. Передзвонити й перезаписати: справа вже в списку.</p></section>`;
+  if(v.pay)return `<section id="b-pay"><h4>Оплата</h4><p class="big">${v.pay.sum?uah(v.pay.sum)+', '+v.pay.how.toLowerCase():'0 грн, візит за супроводом'}</p><p class="sm mut" id="b-price">${esc(v.items.map(i=>PRICE[i][0]).join(', '))}. Записано о ${v.pay.at}${v.pay.sum?'. Рядок уже в таблиці "Швидка оплата"':''}.</p></section>${B.next(v.k)}`;
+  if(!begun(v))return `<section id="b-pay"><h4>Оплата</h4><p class="mut" id="b-price">Після візиту: ${bySup(v)?'за супроводом, 0 грн':uah(cost(v))}. Ціна з прайсу.</p></section>`;
+  const c=cost(v);
+  return `<section id="b-pay"><h4>Оплата</h4><div class="pr" id="b-price">${[doc(v),'blood','vac','doc',...myPrice()].map(i=>btn('item',v.id+'_'+i.replace(/\s/g,'-'),`<span>${esc(PRICE[i][0])}</span><span>${i===doc(v)&&bySup(v)?'супровід':uah(PRICE[i][1])}</span>`,'',` aria-pressed="${v.items.includes(i)}" data-s="${i}" data-v="${v.id}"`)).join('')}</div>
+  <div class="sum"><span>До сплати</span><b>${uah(c)}</b></div><div class="row">${c?HOW.map((h,j)=>btn('how',v.id+'_'+j,h,j?'line':'',` data-v="${v.id}" data-h="${h}"`)).join(''):btn('free',v.id,'Відмітити візит')}${btn('ns',v.id,'Не прийшли','line')}</div></section>`;
+ },
+ sup(k){
+  const d=S.kids[k],g=dogOf(k),f=S.sf&&S.sf.k===k?S.sf:null;
+  if(f){
+   const a=d.a,pr=vgp(a,tpOf(k)),n=f.pk?2:1,ok=/^\d{4}-\d{2}-\d{2}$/.test(f.st);
+   return `<section id="b-sup"><h4>Оформити супровід</h4><div class="fm">
+   <p class="lab">Пакет</p><div class="row">${PK.map((x,i)=>btn('sfpk',i,x,'line',` aria-pressed="${f.pk===i}"`)).join('')}</div>
+   <div class="fr" style="margin-top:4px"><div><label for="sfc">Клініка</label><select id="sfc" data-sf="cl">${CLS.map(c=>`<option${f.cl===c?' selected':''}>${c}</option>`).join('')}</select></div>
+   <div><label for="sfs">Початок</label><input id="sfs" type="date" data-sf="st" value="${esc(f.st)}"></div></div>
+   <dl class="auto"><dt>Кінець</dt><dd>${ok?fd(shift(f.st,12,-1)):'-'}</dd><dt>Лікар</dt><dd>Педіатр</dd><dt>Вікова група</dt><dd>${vg(a)}</dd><dt>Тип пацієнта</dt><dd>${tpOf(k)}</dd><dt>Вартість за рік</dt><dd>${uah(pr)}</dd><dt>Внески</dt><dd>${n>1&&ok?`${uah(pr/2)} зараз, ${uah(pr/2)} до ${fd(shift(f.st,6))}`:n>1?'два по '+uah(pr/2):'усе зараз'}</dd></dl>
+   <p class="err" role="alert">${f.err||''}</p>
+   <p class="lab">${n>1?'Перший внесок':'Оплата за рік'}, ${uah(pr/n)}</p><div class="row">${HOW.map((h,j)=>btn('sfpay',j,h,j?'line':'',` data-h="${h}"`)).join('')}${btn('sfx','','Скасувати','line')}</div></div></section>`;
+  }
+  const vs=inDog(k,g),all=inDog(k),n=vs.length,z=vs.filter(x=>!x[2]).length,sum=d.h.filter(x=>!g||x[0]>=mi(g.st)).reduce((a,x)=>a+x[2],0);
+  const due=g&&g.parts.find(p=>!p.pd&&p.d<=TODAY),next=g&&g.parts.find(p=>!p.pd&&p.d>TODAY),paid=g?g.parts.filter(p=>p.pd).reduce((a,p)=>a+p.sum,0):0;
+  const yr=`<div class="yr" role="img" aria-label="Візити за місяцями">${MONS.map((m,i)=>`<div${g&&i<mi(g.st)?' class="off"':''}>${(g?vs:all).filter(x=>x[0]===i).map(x=>`<i${x[2]?'':' class="s"'}></i>`).join('')}</div>`).join('')}${MONS.filter((m,i)=>i%2).map(m=>`<span>${m}</span>`).join('')}</div>`;
+  return `<section id="b-sup"><h4>${g?'Супровід '+g.id:'За рік'}</h4>${g?`<p class="sm mut">${fd(g.st)} - ${fd(g.en)}, ${g.pk.toLowerCase()}, ${g.cl}${g.st>TODAY?'. Почнеться '+fd(g.st):''}</p>`:''}
+  ${n?`<p class="big">${pl(n,'візит','візити','візитів')} ${g?'за договором':'за рік'}</p>${yr}<p class="sm mut">${g?`Зелені - за супроводом: ${z}. Рожеві - платні: ${n-z}. Доплатили понад супровід: ${uah(sum)}.`:`Супроводу немає. Сплатили за рік: ${uah(sum)}.`}</p>`:`<p class="mut">${g?'За договором візитів ще не було.':'Ще не були в клініці.'}</p>`}
+  ${d.ns?`<p class="sm" style="margin-top:6px">Не прийшли: ${pl(d.ns,'раз','рази','разів')}.</p>`:''}<p class="sm mut" style="margin-top:6px">Візит рахується, коли його закрили оплатою або кнопкою "Відмітити візит".</p>
+  ${g?(due?`<p class="pt"><b>${g.parts.indexOf(due)+1}-й внесок, ${uah(due.sum)}, ${due.d===TODAY?'сьогодні':'з '+fd(due.d)}</b></p><div class="row" style="margin-top:8px">${HOW.map((h,j)=>btn('shw',k+'_'+j,h,j?'line':'',` data-k="${k}" data-h="${h}"`)).join('')}</div>`:`<p class="pt">Сплачено ${uah(paid)} з ${uah(g.price)}${next?`. Наступний внесок ${uah(next.sum)}: ${fd(next.d)}`:''}.</p>`):`<div class="row pt">${btn('supnew',k,'Оформити супровід','line')}</div>`}</section>`;
+ },
+ hist(k){const h=S.kids[k].h;return h.length?`<section><h4>Візити й оплати</h4><ul class="hs">${[...h].reverse().map(x=>`<li><span>${MONS[x[0]]}</span>${esc(x[1])}<b>${x[2]?uah(x[2]):'супровід'}</b></li>`).join('')}</ul></section>`:''},
+ date:(id,n)=>`<label class="dt" for="${id}">Інша дата<input type="date" id="${id}" data-dt="1" min="${TODAY}" max="${ds(LAST)}" value="${n>1?ds(n):''}"></label>`,
+ next:k=>`<section id="b-next"><h4>Записати на наступний візит</h4><div class="row">${AHEAD.map(a=>btn('nextv',k+'_'+a[0],a[1],'line',` data-k="${k}" data-m="${a[0]}"`)).join('')}</div></section>`,
+ slots(k){
+  const c=S.sd||0,w=S.wait.find(x=>x.k===k),n0=c?[c]:[0,1,2,3];
+  const g=n0.map(d=>[d,vis(d).filter(v=>v.col===S.dr&&isFree(v)&&!begun(v)).sort((a,b)=>M(a.t)-M(b.t))]).filter(x=>x[1].length);
+  return `<section id="b-slots"><h4>До кого</h4>${w?`<p class="sm mut" style="margin-bottom:6px">У листі очікування: ${w.d}, ${w.x}</p>`:''}<select id="sdr" class="sdr" data-dr="1" aria-label="Лікар">${DR.map((d,i)=>`<option value="${i}"${i===S.dr?' selected':''}>${d.n} - ${d.t}</option>`).join('')}</select>
+  <p class="sm mut" style="margin:6px 0 16px">${DR[S.dr].cl}, ${esc(PRICE[DR[S.dr].sp][0].toLowerCase())}: ${uah(PRICE[DR[S.dr].sp][1])}</p>
+  <h4>На коли</h4><div class="row bar dates">${btn('sd',0,'Найближчі дні','line',` aria-pressed="${!c}"`)}${AHEAD.map(a=>btn('sd',inM(a[0]),a[1],'line',` aria-pressed="${c===inM(a[0])}"`)).join('')}${B.date('dts',c)}</div><div class="sl">${g.map(x=>`<div><p>${dy(x[0]).n}</p><div class="row">${x[1].map(v=>btn('put',v.id,v.t,'',` data-k="${k}"`)).join('')}</div></div>`).join('')||'<p>Вільного часу немає. Оберіть іншу дату або лікаря.</p>'}</div></section>`;
+ },
+ // дзвінок: телефонуємо -> взяли / не взяли -> час -> записано
+ st:c=>c.s==='done'?`<span class="st ok">${c.v&&visit(c.v)&&visit(c.v).k===c.k?`Записано: ${dy(visit(c.v).day).s}, ${visit(c.v).t}, ${DR[visit(c.v).col].n}`:'Поговорили, запис не потрібен'}</span>`:c.s==='talk'?`<span class="st ok">Взяли слухавку о ${c.at}</span>`:c.tries?`<span class="st">Не взяли слухавку о ${c.at}${c.tries>1?`, спроба ${c.tries}`:''}</span>`:'',
+ cb:c=>c.s==='open'?btn('call',c.id,c.tries?'Передзвонити ще раз':'Передзвонити','rs'):c.s==='talk'&&S.act!==c.id?btn('act',c.id,'Обрати час'):'',
+ chain(c){
+  const on=c.s==='calling'||c.s==='talk'&&S.act===c.id;if(!on)return '';
+  const n=c.s==='calling'?0:1;
+  return `<div class="chn" id="chain"><ol>${['Дзвінок','Час','Запис'].map((x,i)=>`<li class="${i<n?'dn':i===n?'on':''}"${i===n?' aria-current="step"':''}>${x}</li>`).join('')}</ol>${n?`${B.slots(c.k)}<div class="row pt">${S.v==='kalendar'?btn('book',c.k,'Обрати в календарі','line'):''}${btn('nobk',c.id,'Запис не потрібен','line')}</div>`:`<p class="big">${S.kids[c.k].ph}</p><p class="mut sm">Зателефонуйте мамі й відмітьте, що сталося.</p><div class="row">${btn('took',c.id,'Взяли слухавку')}${btn('miss',c.id,'Не взяли слухавку','rs')}</div>`}</div>`;
+ },
+ call(c){
+  return `<section id="b-call"><h4>${c.x}</h4><p class="mut" style="margin-bottom:10px">${S.kids[c.k].h.length?'Пацієнт клініки.':'Новий пацієнт, звідки: '+S.kids[c.k].src+'.'} ${B.st(c)}</p>${B.cb(c)}${B.chain(c)}</section>`;
+ },
+ wait(v){
+  const l=S.wait.filter(w=>w.d===doc(v));
+  return `<section id="b-wait"><h4>Лист очікування: ${doc(v)}</h4>${l.length?`<ul>${l.map(w=>`<li class="it"><div><b>${who(w.k)}</b><p>${w.x}</p></div>${isFree(v)&&!begun(v)?btn('put',v.id+'_'+w.k,'Запропонувати','',` data-v="${v.id}" data-k="${w.k}"`):''}</li>`).join('')}</ul>`:'<p class="mut">Ніхто не чекає на цього лікаря.</p>'}</section>`;
+ },
+ who:(k,x)=>`<div><h3 tabindex="-1" id="ph">${who(k)}</h3><p class="mut sm">${x?x+'<br>':''}${S.kids[k].ph}. Звідки: ${S.kids[k].src}</p></div>`
+};
+
+const modal=(h,x)=>`<div class="bd"><div class="box pop mod" role="dialog" aria-modal="true" aria-labelledby="ph"><div class="modh"><h3 tabindex="-1" id="ph">${h}</h3>${btn('close','','Закрити','line')}</div>${x}</div></div>`;
+const card=(k,v)=>{
+ const d=S.kids[k],c=kidCall(k),w=S.wait.find(x=>x.k===k);
+ return `<div class="top"><div><h3 tabindex="-1" id="ph">${who(k)}</h3><p class="mut">${d.ph}. Звідки: ${d.src}</p>${annual(k)}</div>${c?'':btn('book',k,'Записати')}</div>
+ <div class="two"><div class="box">${c?B.call(c):''}${w?`<section id="b-wait"><h4>Лист очікування</h4><p>${w.d}, ${w.x}</p></section>`:''}
+ <section id="b-visit"><h4>${v&&v!==kidVisit(k)?'Візит':'Найближчий візит'}</h4>${v?`<p class="big">${dy(v.day).s}, ${v.t}</p><p class="mut">${dfull(v)}, ${mark(v).replace('прийняти оплату','візит закінчився')}</p>${S.visits.filter(x=>x.k===k&&x!==v&&!isFree(x)).map(x=>`<p style="margin-top:8px"><b>${x.day<v.day?'Раніше':'Далі'}: ${dy(x.day).s}, ${x.t}</b><br><span class="mut sm">${dfull(x)}, ${clv(x)}</span></p>`).join('')}`:'<p class="mut">Немає запису.</p>'}</section>
+ ${v?(begun(v)?B.pay(v)+B.msg(v):B.msg(v)+B.pay(v)):''}</div>
+ <div class="box">${B.sup(k)}${B.hist(k)}</div></div>`;
+};
+// справи без візиту в календарі: одні дані, три вигляди
+const todo={
+ rows(){
+  const tk=tasks(),row=t=>({k:t.k,x:(t.f==='sup'?'Внесок за супровід. ':'')+t.x,b:t.f==='wait'?btn('slot',t.v,'Кому віддати'):btn('supk',t.k,t.f==='pay'?'Прийняти оплату':'Прийняти внесок','gn')});
+  return {call:S.calls.map(c=>({k:c.k,x:c.x,st:B.st(c),b:B.cb(c),ch:B.chain(c),dn:c.s==='done'})),pay:tk.filter(t=>t.f==='pay'||t.f==='sup').map(row),
+   wait:[...tk.filter(t=>t.f==='wait').map(row),...S.wait.map(w=>({k:w.k,x:w.d+', '+w.x,b:btn('book',w.k,'Обрати час','line')}))]};
+ },
+ n:l=>l.filter(t=>!t.dn).length,
+ G:[['call','Передзвонити','b-todo','Усім передзвонили.'],['pay','Прийняти оплату','b-due','Усе сплачено.'],['wait','Лист очікування','b-wait','Ніхто не чекає.']],
+ li:(t,c)=>`<li class="${c}${t.dn?' dn':''}${t.ch?' act':''}"><div>${todo.name(t)}<p>${todo.text(t)}</p>${t.st||''}</div>${t.b}${t.ch||''}</li>`,
+ name:t=>t.k?btn('kcard',t.k,who(t.k),'nm'):`<b>${t.x.split('. ')[0]}</b>`,
+ text:t=>t.k?t.x:t.x.split('. ')[1],
+ sw:()=>`<div class="tv" role="group" aria-label="Вигляд справ"><span>Вигляд справ</span>${[['pop','1. Список'],['scr','2. Екран'],['brd','3. Дошка']].map(x=>btn('tv',x[0],x[1],'line',` aria-pressed="${S.tv===x[0]}"`)).join('')}</div>`,
+ pop(){const R=todo.rows();return todo.sw()+todo.G.map((g,i)=>`<section id="${g[2]}"><h4${i?'':' tabindex="-1" id="ph"'}>${g[1]}</h4><ul>${R[g[0]].map(t=>todo.li(t,'it')).join('')||`<li class="mut">${g[3]}</li>`}</ul></section>`).join('')},
+ page(){
+  const R=todo.rows(),cur=S.sel.g||todo.G.map(g=>g[0]).find(g=>todo.n(R[g]))||'call',g=todo.G.find(x=>x[0]===cur);
+  return `<h2 tabindex="-1" class="vh">Дзвінки і справи</h2><div class="tsk"><div class="tt">${btn('close','','<span aria-hidden="true">&lsaquo;</span> До календаря','line')}<h3 tabindex="-1" id="ph">Дзвінки і справи</h3>${todo.sw()}</div>
+  ${S.tv==='scr'?`<div class="sg" role="group" aria-label="Групи справ">${todo.G.map(x=>btn('tg',x[0],`${x[1]} <span class="n">${todo.n(R[x[0]])}</span>`,'line',` aria-pressed="${x[0]===cur}"`)).join('')}</div>
+   <section id="${g[2]}" class="scr"><ul>${R[cur].map(t=>todo.li(t,'tr')).join('')||`<li class="mut">${g[3]}</li>`}</ul></section>`
+  :`<div class="brd">${todo.G.map(x=>`<section id="${x[2]}"><h4>${x[1]} <span>${todo.n(R[x[0]])}</span></h4><ul>${R[x[0]].map(t=>todo.li(t,'cd')).join('')||`<li class="mut no">${x[3]}</li>`}</ul></section>`).join('')}</div>`}</div>`;
+ }
+};
+const kn=k=>S.kids[k].n+', '+(S.kids[k].a?S.kids[k].a+' р.':'до року'),pnm=p=>p.k?S.kids[p.k].n:p.nm||'Без імені',left=g=>g.parts.filter(p=>!p.pd).reduce((a,p)=>a+p.sum,0);
+const myPrice=()=>Object.keys(S.price).filter(k=>/^p\d+$/.test(k)&&!S.price[k][2]&&S.price[k][0]&&S.price[k][1]>0);
+const num=x=>{const t=String(x).replace(/\s/g,'').replace(',','.');return /^\d{1,7}(\.\d{1,2})?$/.test(t)?+t:null};
+// колонка: h назва, v що показуємо, e значення для редагування, set повертає текст помилки або нічого, o варіанти, ro коли не можна
+const txt=(h,f)=>({h,v:x=>x[f],set:(x,t)=>{x[f]=t}}),cnt=(h,f)=>({h,n:1,v:x=>x[f]||'',set:(x,t)=>{const n=t===''?0:num(t);if(n==null)return 'Впишіть число.';x[f]=n}});
+const money=h=>({h,n:1,v:p=>p.how===h&&p.sum?uah(p.sum):'',e:p=>p.how===h&&p.sum?p.sum:'',ro:p=>p.kd==='s',set:(p,t)=>{
+ if(t===''&&p.how!==h)return;const n=t===''?0:num(t);if(n==null)return 'Впишіть суму числом.';if(!n&&p.k)return 'Сума має бути більшою за 0.';
+ p.how=h;p.sum=n;if(p.vid){const v=visit(p.vid);v.pay.sum=S.pays.filter(x=>x.vid===p.vid).reduce((a,x)=>a+x.sum,0);v.pay.how=h;S.kids[p.k].h[p.hi][2]=n}}});
+const dogs=()=>S.dogs.filter(d=>d.en>=TODAY),f1=(h,v,n)=>({h,v,n}),p0=(d,h)=>d.parts[0].pd&&d.parts[0].pd.how===h?uah(d.parts[0].sum):'';
+const SE={
+ pay:{rows:()=>S.pays,key:p=>p.id,cl:p=>p.cl,hl:p=>p.nw,del:p=>!p.k,rm:p=>{S.pays=S.pays.filter(x=>x!==p)},
+  add:cl=>{S.pays.push(prow({cl,k:'',nm:'',it:'',st:'',how:'Готівка',sum:0,kd:'t'}));return S.pays[S.pays.length-1].id},
+  cols:[f1('Дата',p=>fd(TODAY)+', '+p.at),{...txt('Клініка','cl'),o:()=>CLS},{h:'Пацієнт / прізвище',v:p=>p.k?kn(p.k):p.nm,ro:p=>!!p.k,set:(p,t)=>{p.nm=t}},txt('Послуга / товар','it'),txt('Лікар / спеціаліст','dc'),{...txt('Статус пацієнта','st'),o:()=>['','новий','повторний','супровід']},f1('ID супроводу',p=>p.sid),cnt('Кількість','q'),cnt('Знижка, %','ds'),money('Готівка'),money('Термінал'),money('На рахунок'),txt('Адміністратор','adm'),txt('Примітка','nt')]},
+ nsup:{x:'sup',note:'Договори оформлюють у картці дитини. Тут можна додати свої колонки.',rows:dogs,key:d=>d.id,cl:d=>d.cl,hl:d=>d.nw,
+  cols:[f1('Клініка',d=>d.cl),f1('Пацієнт / прізвище',d=>kn(d.k)),f1('Лікар',()=>'Педіатр'),f1('Вікова група',d=>d.vg),f1('Тип пацієнта',d=>d.tp),f1('Пакет / тариф',d=>'Педіатричний, '+d.pk.toLowerCase()),f1('Телефон',d=>S.kids[d.k].ph),...HOW.map(h=>h).sort((a,b)=>(a==='Готівка'?0:1)-(b==='Готівка'?0:1)).map(h=>f1(h,d=>p0(d,h),1)),f1('Початок',d=>fd(d.st)),f1('Кінець',d=>fd(d.en)),f1('Залишок',d=>left(d)?uah(left(d)):'-',1)]},
+ sup:{x:'sup',note:'Договори оформлюють у картці дитини. Тут можна додати свої колонки.',rows:dogs,key:d=>d.id,cl:d=>d.cl,
+  cols:[f1('ID супроводу',d=>d.id),f1('Пацієнт',d=>kn(d.k)),f1('Клініка',d=>d.cl),f1('Початок',d=>fd(d.st)),f1('Кінець',d=>fd(d.en)),f1('Вартість',d=>uah(d.price),1),f1('Сплачено',d=>uah(d.price-left(d)),1),f1('Залишок',d=>left(d)?uah(left(d)):'-',1),f1('Візитів за договором',d=>inDog(d.k,d).length,1),f1('З них за супроводом',d=>inDog(d.k,d).filter(x=>!x[2]).length,1),f1('Не прийшли',d=>S.kids[d.k].ns||'',1),f1('Наступний внесок',d=>{const n=d.parts.find(p=>!p.pd);return n?fd(n.d):'усе сплачено'})]},
+ wait:{rows:()=>S.wait,key:w=>w.k,cl:w=>w.cl,del:()=>1,rm:w=>{S.wait=S.wait.filter(x=>x!==w)},
+  cols:[{...txt('Клініка','cl'),o:()=>CLS},f1('Дитина',w=>S.kids[w.k].n),f1('Вік',w=>age(S.kids[w.k])),f1('Телефон',w=>S.kids[w.k].ph),{...txt('Лікар','d'),o:()=>DOCS},txt('Коли зручно','x')]},
+ price:{rows:()=>Object.keys(S.price).filter(k=>!S.price[k][2]),key:k=>k,del:k=>/^p\d+$/.test(k),rm:k=>{S.price[k][2]=1;S.visits.forEach(v=>{if(!v.pay&&v.items.includes(k)){v.items=v.items.filter(i=>i!==k);if(!v.items.length)v.items=[doc(v)]}})},
+  add:()=>{const k='p'+ ++S.pid;S.price[k]=['',0];return k},
+  cols:[{h:'Послуга',v:k=>S.price[k][0],set:(k,t)=>{if(!t)return 'Впишіть назву послуги.';S.price[k][0]=t}},{h:'Ціна',n:1,v:k=>S.price[k][1]?uah(S.price[k][1]):'',e:k=>S.price[k][1]||'',set:(k,t)=>{const n=num(t);if(!n)return 'Впишіть ціну числом, більшу за 0.';S.price[k][1]=n}}]}
+};
+SE.opsh=SE.pay;
+const AUTO={day:'Рахується сама з таблиці "Швидка оплата".',sum:'Рахується сама з таблиці "Швидка оплата".',remp:'Заповнюється сама із супроводів.',todo:'Заповнюється сама з дзвінків, візитів і внесків.'};
+// фільтр колонки: s = [колонка, напрям], f = {колонка: сховані значення}; порожнє завжди внизу
+let FV=null;
+const vkey=t=>{t=String(t??'').trim();if(!t||t==='-')return null;const d=/^(\d\d)\.(\d\d)\.(\d{4})(?:, (\d+):(\d\d))?$/.exec(t);if(d)return ['d',+(d[3]+d[2]+d[1])*1e4+ +(d[4]||0)*100+ +(d[5]||0)];
+ const n=t.replace(/[\s\u00a0\u202f]|грн/g,'').replace(',','.');return /^\d+(\.\d+)?$/.test(n)?['n',+n]:['s',t]};
+const vtype=l=>{const t=[...new Set(l.map(vkey).filter(Boolean).map(k=>k[0]))];return t.length===1?t[0]:'s'};
+const vcmp=(t,z=1)=>(a,b)=>{const x=vkey(a),y=vkey(b);return !x||!y?(!x)-(!y):z*(t==='s'?String(a).localeCompare(String(b),'uk',{numeric:true}):x[1]-y[1])};
+const fview=(rows,get,heads)=>{
+ const v=(q,c)=>String(get(q,c)??''),F=S.fl[S.sh];FV={rows,v,heads,n:rows.length};if(!F)return rows;
+ let l=rows.filter(q=>Object.entries(F.f).every(([c,h])=>!h.includes(v(q,+c))));
+ if(F.s){const [c,z]=F.s,cmp=vcmp(vtype(rows.map(q=>v(q,c))),z);l=[...l].sort((a,b)=>cmp(v(a,c),v(b,c)))}
+ FV.n=l.length;return l};
+const factive=()=>{const F=S.fl[S.sh];return !!F&&(!!F.s||Object.values(F.f).some(h=>h.length))};
+const fsort=i=>{const F=S.fl[S.sh];return F&&F.s&&F.s[0]===i?` aria-sort="${F.s[1]>0?'ascending':'descending'}"`:''};
+const fbtn=(h,i)=>{const F=S.fl[S.sh],on=F&&(F.s&&F.s[0]===i||(F.f[i]||[]).length);return `<button id="flt-${i}" data-a="flt" data-i="${i}" class="fb${on?' on':''}" aria-expanded="${S.fm===i}" aria-label="Фільтр: ${h}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12L9.6 8.4V13l-3.2 1.4v-6z"/></svg></button>`};
+const fth=(h,i)=>`<th scope="col"${fsort(i)}><div class="fh"><span>${h}</span>${fbtn(h,i)}</div></th>`;
+const fvals=()=>{const l=[...new Set(FV.rows.map(q=>FV.v(q,S.fm)))];return l.sort(vcmp(vtype(l)))};
+const fhits=()=>{const t=S.fs.trim().toLowerCase();return fvals().map((x,i)=>[x,i]).filter(([x])=>!t||(x||'порожні').toLowerCase().includes(t))};
+const flist=()=>{const h=((S.fl[S.sh]||{f:{}}).f[S.fm])||[];return fhits().map(([x,i])=>`<label><input type="checkbox" id="fv-${i}" data-fv="${i}"${h.includes(x)?'':' checked'}>${x?esc(x):'<span class="mut">Порожні</span>'}</label>`).join('')||'<p class="mut sm" style="padding:8px 0">Такого значення немає.</p>'};
+const fmenu=()=>{
+ if(S.fm==null||!FV||S.fm>=FV.heads.length)return '';
+ const t=vtype(FV.rows.map(q=>FV.v(q,S.fm))),F=S.fl[S.sh],z=F&&F.s&&F.s[0]===S.fm?F.s[1]:0,L={n:['Від меншого','Від більшого'],d:['Спершу давніші','Спершу новіші'],s:['А - Я','Я - А']}[t];
+ return `<div class="fmenu" role="dialog" aria-label="Фільтр: ${FV.heads[S.fm]}"><div class="row" role="group" aria-label="Сортування">${btn('srt',1,L[0],'line',` aria-pressed="${z===1}"`)}${btn('srt',-1,L[1],'line',` aria-pressed="${z===-1}"`)}</div>
+ <input id="fs" type="search" class="sdr" autocomplete="off" placeholder="Знайти значення" aria-label="Знайти значення" value="${esc(S.fs)}"><div class="row">${btn('fall',1,'Обрати всі','line')}${btn('fall',0,'Зняти всі','line')}</div><div id="fvl">${flist()}</div>
+ <div class="row">${btn('fclr','','Скинути','line')}${btn('fok','','Готово')}</div></div>`};
+const fbar=()=>factive()?`<div class="row" style="margin-bottom:10px"><span class="sm">Показано ${FV.n} з ${FV.rows.length}</span>${btn('frst','','Скинути фільтри','line" style="font-size:14px;padding:4px 12px;min-height:38px')}</div>`:'';
+const fmut=fn=>{const F=S.fl[S.sh]=S.fl[S.sh]||{s:null,f:{}};fn(F);if(!F.s&&!Object.values(F.f).some(h=>h.length))delete S.fl[S.sh];draw()};
+const fplace=()=>{const m=document.querySelector('.fmenu'),b=S.fm!=null&&$('flt-'+S.fm);if(!m||!b)return;const o=$('sheet').getBoundingClientRect(),q=b.getBoundingClientRect();m.style.top=q.bottom-o.top+6+'px';m.style.left=Math.max(0,Math.min(q.right-o.left-m.offsetWidth,o.width-m.offsetWidth))+'px'};
+// відкрита таблиця: своя або з системи; x - власні колонки, c назви, v значення за ключем рядка
+const cur=()=>{const t=S.own.find(t=>t.id===S.sh);if(t)return {own:t,X:{rows:()=>t.r,key:k=>k,del:()=>1,rm:k=>{t.r=t.r.filter(x=>x!==k)},add:()=>{const k='r'+ ++S.pid;t.r.push(k);return k},cols:[]},x:t};
+ const X=SE[S.sh];return X?{X,x:S.xc[X.x||(S.sh==='opsh'?'pay':S.sh)]||{c:[],v:{}},id:X.x||(S.sh==='opsh'?'pay':S.sh)}:null};
+// копія бере таблицю такою, як на екрані, по всіх клініках; далі вона живе окремо
+const grab=()=>{const cl=S.cl,F=S.fl[S.sh];S.cl='Усі клініки';S.ed=false;S.fm=null;delete S.fl[S.sh];draw();const t=[...document.querySelectorAll('#sheet table')],tx=e=>e.textContent.trim();S.cl=cl;if(F)S.fl[S.sh]=F;
+ return {c:[...t[0].querySelectorAll('th')].map(tx),rows:t.flatMap(x=>[...x.querySelectorAll('tbody tr')]).filter(x=>!x.querySelector('[colspan]')).map(x=>[...x.children].map(tx))}};
+const sheetCl=()=>S.sh==='opsh'?'Шептицький':S.cl;
+const sheet=()=>{
+ const {X,x,own}=cur(),cl=sheetCl(),ed=S.ed,B0=X.cols.length,R=fview(X.rows().filter(q=>!X.cl||cl==='Усі клініки'||X.cl(q)===cl),(q,c)=>c<B0?X.cols[c].v(q):(x.v[X.key(q)]||[])[c-B0],[...X.cols.map(c=>c.h),...x.c.map(esc)]),dl=ed&&X.del,w=X.cols.length+x.c.length+(dl?1:0);
+ const cell=(q,k,c,i)=>{const n=c.n?' n':'';if(!ed||!c.set||c.ro&&c.ro(q))return `<td class="${n}${ed?' lk':''}">${esc(c.v(q)??'')}</td>`;
+  const val=(c.e||c.v)(q),at=`id="ce-${esc(k)}-${i}" data-ce="${i}" data-k="${esc(k)}" aria-label="${c.h}"`;
+  return `<td class="ed${n}">${c.o?`<select ${at}>${c.o().map(o=>`<option value="${o}"${o===val?' selected':''}>${o||'-'}</option>`).join('')}</select>`:`<input ${at} autocomplete="off"${c.n?' inputmode="decimal"':''} value="${esc(val??'')}">`}</td>`};
+ return `${fbar()}<div class="shw"><table class="sh"><thead><tr>${X.cols.map((c,i)=>fth(c.h,i)).join('')}${x.c.map((h,i)=>ed?`<th scope="col" class="ed"${fsort(B0+i)}><div><input id="ch-${i}" data-ch="${i}" aria-label="Назва колонки" autocomplete="off" value="${esc(h)}">${fbtn(esc(h),B0+i)}${btn('delc',i,'&times;','x',` aria-label="Видалити колонку ${esc(h)}"`)}</div></th>`:fth(esc(h),B0+i)).join('')}${dl?'<th><span class="vh">Видалити</span></th>':''}</tr></thead><tbody>${R.map(q=>{const k=X.key(q);
+  return `<tr${X.hl&&X.hl(q)?' class="nw"':''}>${X.cols.map((c,i)=>cell(q,k,c,i)).join('')}${x.c.map((h,i)=>{const v=(x.v[k]||[])[i]||'';return ed?`<td class="ed"><input id="cx-${esc(k)}-${i}" data-cx="${i}" data-k="${esc(k)}" aria-label="${esc(h)}" autocomplete="off" value="${esc(v)}"></td>`:`<td>${esc(v)}</td>`}).join('')}${dl?`<td class="ed">${X.del(q)?btn('delr',esc(k),'&times;','x',' aria-label="Видалити рядок"'):''}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${w||1}" class="mut">${FV.rows.length?'За цим фільтром нічого немає.':'Рядків поки немає.'}</td></tr>`}</tbody></table></div>`;
+};
+const SC={
+kalendar(){
+ if(S.open&&S.sel&&S.sel.f==='side'&&S.tv!=='pop')return todo.page();
+ if(S.open&&S.sel&&S.sel.k){const k=S.sel.k,x=S.sel.v&&visit(S.sel.v);return `<h2 tabindex="-1" class="vh">Картка дитини</h2>${btn('close','','<span aria-hidden="true">&lsaquo;</span> '+(S.from?'До справ':'До календаря'),'line bk0')}${card(k,x&&x.k===k&&!isFree(x)?x:kidVisit(k))}`}
+ const b=S.book,v=S.sel&&S.sel.v&&visit(S.sel.v),tk=tasks(),P=1.3,H=[9,10,11,12,13,14,15,16,17],vw=S.vw,gr=GR.find(g=>g[0]===S.grp)[2],shown=S.one==null?gr:[S.one];
+ const [y,mo]=ds(S.day).split('-').map(Number);
+ const ev=e=>{
+  const pos=`top:${(M(e.t)-540)*P+1}px;height:${e.len*P-3}px;--h:${DR[e.col].h}`;
+  if(e.st==='busy')return `<div class="gev bz" style="${pos}">${e.t} зайнято</div>`;
+  const f=isFree(e),past=begun(e);if(f&&past)return '';
+  const y=!f&&!b&&ended(e)&&!e.pay&&e.st!=='ns',on=!!v&&v.id===e.id;
+  return `<button class="gev${f?(b?' go':e.st==='no'?' no':' fr'):e.pay||e.st==='ns'?' dn':y?' yy':''}" id="${e.id}" data-a="${f&&b?'put':'pick'}" data-i="${e.id}"${b?` data-k="${b}"`:''} aria-pressed="${on}"${f?` aria-label="${e.t}, вільно, ${DR[e.col].n}"`:''} style="${pos}">${f?`<b>${b?'':'+ '}${e.t}</b>${b?'':e.st==='no'?' звільнився':''}`:`<b>${S.kids[e.k].n}, ${S.kids[e.k].a?S.kids[e.k].a+' р.':'до року'}</b><span>${e.t}, ${mark(e)}</span>`}</button>`;
+ };
+ const now=n=>n?'':`<div class="nowl" style="top:${(S.min-540)*P}px"></div>`;
+ const grid=(cols,min)=>`<div class="gcal" id="cal" tabindex="0" role="region" aria-label="Календар"><div class="gin" style="min-width:${52+cols.length*min}px;grid-template-columns:52px repeat(${cols.length},minmax(0,1fr))"><div class="gh gt0"></div>${cols.map(c=>`<div class="gh"${c.id?` id="${c.id}"`:''}>${c.h}</div>`).join('')}<div class="gtm" style="height:${540*P}px">${H.map(h=>`<span style="top:${(h-9)*60*P}px">${h}:00</span>`).join('')}</div>${cols.map(c=>`<div class="gco" style="height:${540*P}px">${c.b}</div>`).join('')}</div></div>`;
+ let body,title;
+ if(vw==='day'){
+  const l=vis(S.day);title=dy(S.day).n;
+  body=grid(shown.map(i=>({id:'c-'+i,h:btn('wk',i,`<i style="--h:${DR[i].h}"></i><b>${DR[i].n}</b><small>${DR[i].t}</small><small>${DR[i].cl}</small>`,'',` title="Показати тиждень"`),b:l.filter(e=>e.col===i).map(ev).join('')+now(S.day)})),124);
+ }else if(vw==='week'){
+  const m=S.day-(wd(S.day)+6)%7;title=`${DR[S.dr].n}: ${dy(m).d} - ${dy(m+6).d}`;
+  body=grid([0,1,2,3,4,5,6].map(j=>{const n=m+j,off=n<0||n>LAST;return {h:`<button id="wd-${j}" data-a="open" data-i="${n}"${off||j===6?' disabled':''}${n===0?' class="td"':''}><small>${WS[j]}</small><b>${dy(n).num}</b></button>`,b:j===6?'<p class="cls">Не працює</p>':off?'':vis(n).filter(e=>e.col===S.dr).map(ev).join('')+now(n)}}),104);
+ }else{
+  title=MN[mo-1]+' '+y;const f0=off(`${y}-${String(mo).padStart(2,'0')}-01`),a=f0-(wd(f0)+6)%7,last=off(shift(ds(f0),1,-1)),k=Math.ceil((last-a+1)/7);
+  body=`<div class="gcal" id="cal"><div class="mgr">${WS.map(x=>`<div class="mh">${x}</div>`).join('')}${Array.from({length:k*7},(_,j)=>{const n=a+j,out=n<f0||n>last,x=dy(n);
+   if(n<0||n>LAST||wd(n)===0)return `<div class="mc off${out?' out':''}"><b>${x.num}</b></div>`;
+   const l=vis(n).filter(e=>shown.includes(e.col)&&!(isFree(e)&&begun(e))),nm=l.filter(e=>e.k&&!isFree(e)),bk=l.filter(e=>!isFree(e)).length,fr=l.length-bk;
+   return `<button class="mc${out?' out':''}${n===0?' td':''}" id="mc-${n}" data-a="open" data-i="${n}"><b>${x.num}</b>${nm.slice(0,2).map(e=>`<span class="chip" style="--h:${DR[e.col].h}">${e.t} ${S.kids[e.k].n}</span>`).join('')}<small>${pl(bk,'запис','записи','записів')}</small><small class="ok">вільно ${fr}</small></button>`}).join('')}</div></div>`;
+ }
+ // малий місяць
+ const mm=S.mo==null?(y-2027)*12+mo-1:S.mo,my=2027+Math.floor(mm/12),mx=mm%12,q0=off(`${my}-${String(mx+1).padStart(2,'0')}-01`),qa=q0-(wd(q0)+6)%7,ql=off(shift(ds(q0),1,-1));
+ const mini=`<section class="mini"><div class="mt"><h4>${MN[mx]} ${my}</h4>${btn('mo',mm-1,'&lsaquo;','line',` aria-label="Попередній місяць"${mm<1?' disabled':''}`)}${btn('mo',mm+1,'&rsaquo;','line',` aria-label="Наступний місяць"${mm>11?' disabled':''}`)}</div><div class="mg">${WS.map(x=>`<span>${x}</span>`).join('')}${Array.from({length:Math.ceil((ql-qa+1)/7)*7},(_,j)=>{const n=qa+j;return n<q0||n>ql?'<span></span>':`<button id="mi-${n}" data-a="day" data-i="${n}" aria-label="${dy(n).s}" aria-pressed="${n===S.day}"${n===0?' class="td"':''}${n<0||n>LAST||!wd(n)?' disabled':''}>${dy(n).num}</button>`}).join('')}</div></section>`;
+ const drs=`<div class="grp"><div class="gs" role="group" aria-label="Лікарі">${GR.map(g=>btn('grp',g[0],`${g[1]} <span>${g[2].length}</span>`,'line',` aria-pressed="${S.grp===g[0]}"`)).join('')}</div><select id="one" data-one="1" class="sdr" aria-label="Один лікар">${vw==='week'?'':`<option value="">Усі в групі</option>`}${gr.map(i=>`<option value="${i}"${(vw==='week'?S.dr:S.one)===i?' selected':''}>${DR[i].n} - ${DR[i].t}</option>`).join('')}</select></div>`;
+ const f=S.open&&S.sel&&S.sel.f;
+ const pop=(x,c='')=>`<div class="box pop${c}">${btn('close','','Закрити','line back')}${x}</div>`,free=S.open&&f==='pay'&&v&&isFree(v);
+ return `<h2 tabindex="-1" class="vh">Календар</h2>
+ <div class="split kal"><div class="l"><aside>${b?'':btn('addopen','','<span aria-hidden="true">+</span> Записати дитину')}${btn('side','',`Дзвінки і справи<span class="cnt">${todo.n(Object.values(todo.rows()).flat())}</span>`,'',` aria-expanded="${f==='side'}"`)}${f==='side'?pop(todo.pop()):f==='add'?modal(S.nw?'Нова дитина':'Кого записати',B.add()):''}${mini}</aside><div class="gm">
+ ${b?`<div class="bk"><p>Записуємо: ${esc(who(b))}. Оберіть дату, лікаря і зелений час.</p>${annual(b)}${btn('unbook','','Скасувати запис')}</div>`:''}
+ <div class="gb">${btn('day',0,'Сьогодні','line',` aria-pressed="${S.day===0}"`)}<div class="ar">${btn('step',-1,'&lsaquo;','line',` aria-label="Назад"${S.day?'':' disabled'}`)}${btn('step',1,'&rsaquo;','line',` aria-label="Вперед"${S.day>=LAST?' disabled':''}`)}</div><h3 aria-live="polite">${title}</h3>
+ <div class="vw" role="group" aria-label="Вигляд">${[['day','День'],['week','Тиждень'],['month','Місяць']].map(x=>btn('vw',x[0],x[1],'line',` aria-pressed="${vw===x[0]}"`)).join('')}</div></div>
+ ${drs}${body}${free&&S.nw?modal('Нова дитина',`<p class="mut sm">${dy(v.day).n}, ${v.t}<br>${dfull(v)}, ${clv(v)}</p>${B.add()}`):free?pop(`<div><h3 tabindex="-1" id="ph">Вільно о ${v.t}</h3><p class="mut sm">${dfull(v)}<br>${dy(v.day).n}, ${clv(v)}</p></div>${begun(v)?'':B.add()}${B.wait(v)}`,S.lf?' lf':' rt'):''}</div></div></div>`;
+},
+patsienty(){
+ if(S.open&&S.sel&&S.sel.k)return `<h2 tabindex="-1" class="vh">Картка дитини</h2>${btn('close','','<span aria-hidden="true">&lsaquo;</span> До пацієнтів','line bk0')}${card(S.sel.k,kidVisit(S.sel.k))}`;
+ return `<div class="head"><h2 tabindex="-1">Пацієнти</h2><p>Знайдіть дитину і одразу запишіть. Вводити дані вдруге не треба.</p></div>
+ <div class="ptop"><div class="find"><label for="q">Знайти дитину</label><input id="q" type="search" autocomplete="off" placeholder="Ім'я або телефон мами"></div>${btn('addp','','<span aria-hidden="true">+</span> Нова дитина','line')}</div>${S.open&&S.sel&&S.sel.f==='add'?modal('Нова дитина',B.add()):''}
+ <div class="gs" role="group" aria-label="Річна оплата">${[['all','Усі'],['yes','З річною оплатою'],['no','Без річної оплати']].map(x=>btn('pf',x[0],`${x[1]} <span>${Object.keys(S.kids).filter(k=>x[0]==='all'||!!dogOf(k)===(x[0]==='yes')).length}</span>`,'line',` aria-pressed="${S.pf===x[0]}"`)).join('')}</div>
+ <div class="plh" aria-hidden="true"><span>Дитина</span><span>Телефон мами</span><span>Річна оплата</span><span>Найближчий візит</span></div><ul class="pl" id="kids"></ul><p class="vh" id="kn" role="status"></p>`;
+},
+analityka(){
+ const R=[['Instagram',38,27,21,4,64],['Рекомендації',24,20,18,5,71],['Сайт',31,20,15,2,48],['Контекстна реклама',52,23,14,1,39],['Facebook',12,6,4,0,13],['Невідомо',9,4,3,0,8]];
+ const max=52,P=S.pays,sum=P.reduce((a,c)=>a+c.sum,0),tv=S.visits.filter(v=>!v.day&&!isFree(v)),came=tv.filter(v=>v.pay).length,ns=tv.filter(v=>v.st==='ns').length,open=tv.filter(v=>ended(v)&&!v.pay&&v.st!=='ns').length;
+ return `<div class="head"><h2 tabindex="-1">Аналітика</h2></div>
+ <section class="kasa" id="kasa"><div><h4>Каса сьогодні, усі клініки</h4><p class="n">${uah(sum)}</p><p class="mut sm">${HOW.map(h=>`${h.toLowerCase()} ${uah(P.filter(c=>c.how===h).reduce((a,c)=>a+c.sum,0))}`).join(', ')}</p>
+ <h4 style="margin-top:18px">Візити сьогодні</h4><p class="sm">Закрито: ${came}. Не прийшли: ${ns}. Закінчились, але не закриті: ${open}. Ще попереду: ${tv.length-came-ns-open}.</p><p class="sm mut">Візит рахується, коли адміністратор закрив його оплатою або кнопкою "Відмітити візит".</p></div>
+ <div><ul class="hs">${P.map(c=>`<li><span>${c.at}</span>${esc(pnm(c))}: ${esc(c.it.toLowerCase())}, ${c.cl}<b>${uah(c.sum)}</b></li>`).join('')}</ul><div class="row" style="margin-top:12px">${btn('demo','','Прийняти оплату в календарі','line')}${btn('sheet','day','Підсумки за день','line')}</div></div></section>
+ <h3 style="margin-bottom:12px">Грудень: Instagram дав більше нових пацієнтів, ніж контекстна реклама</h3>
+ <div>${R.map(r=>`<section class="ch"><h4>${r[0]}</h4><div class="b"><div><i style="width:${r[1]/max*62}%"></i>${pl(r[1],'звернення','звернення','звернень')}</div><div class="new"><i style="width:${r[3]/max*62}%"></i>${pl(r[3],'новий пацієнт','нові пацієнти','нових пацієнтів')}</div></div><p>${pl(r[2],'запис','записи','записів')}, ${r[4]?pl(r[4],'супровід','супроводи','супроводів'):'без супроводів'}<br>${r[5]} тис. грн оплат</p></section>`).join('')}</div>
+ <section class="src" id="b-src"><h3>Звідки система знає, що пацієнт з Instagram</h3>
+ <div class="three"><div><h4>Подзвонили</h4><p>У кожного каналу свій номер у Ringostat: один в Instagram, другий на сайті, третій у Google-рекламі. На який номер подзвонили, те джерело і записується. Адміністратор нічого не обирає.</p></div>
+ <div><h4>Залишили заявку</h4><p>Посилання з реклами чи з Instagram має мітку. Заявка з сайту приходить разом з нею, і джерело ставиться саме.</p></div>
+ <div><h4>Усе інше</h4><p>Прийшли самі, написали в Direct, порадили знайомі. Тоді адміністратор один раз обирає "Звідки дізналися", коли додає нову дитину. Тим, хто вже є в базі, питання не ставлять.</p></div></div>
+ <h4>Що рахується в рядку Instagram</h4>
+ <ul class="chain"><li><b>38</b>звернень: дзвінки, пропущені, заявки, повідомлення</li><li><b>27</b>записів з цих звернень</li><li><b>21</b>новий пацієнт: телефону ще не було в базі, і дитина прийшла</li><li><b>4</b>оформили супровід</li><li><b>64 тис. грн</b>усі їхні оплати</li></ul>
+ <p class="sm mut">Усе записується на джерело першого звернення дитини. "Невідомо" - коли номер не рекламний, мітки немає, а адміністратор джерело не обрав. Чим менший цей рядок, тим точніша аналітика.</p></section>`;
+},
+tablytsi(){
+ const g=SH.find(x=>x[0]===S.sh)||(cur()?null:SH[1]),id=g?g[0]:S.sh;S.sh=id;const c=cur(),own=c&&c.own,cl=sheetCl(),inCl=c=>cl==='Усі клініки'||c===cl;
+ const filt=`<div class="row bar" role="group" aria-label="Клініка">${['Усі клініки',...CLS].map((c,i)=>btn('cl',i,c,'line',` aria-pressed="${cl===c}"`)).join('')}</div>`;
+ const P=S.pays.filter(p=>inCl(p.cl)),sm=f=>P.filter(f).reduce((a,p)=>a+p.sum,0),m=n=>n?uah(n):'-',Dg=S.dogs.filter(d=>d.en>=TODAY&&inCl(d.cl));
+ const tb=(h,all,num,o={})=>{const pin=o.pin?all.slice(-1):[],src=o.pin?all.slice(0,-1):all,rows=o.off?src:fview(src,(q,c)=>q[c],h),tr=r=>`<tr>${r.map((c,i)=>`<td${num.includes(i)?' class="n"':''}>${esc(c==null?'':c)}</td>`).join('')}</tr>`;
+  return `${o.off?'':fbar()}<div class="shw"><table class="sh"><thead><tr>${h.map((x,i)=>o.off?`<th scope="col">${x}</th>`:fth(x,i)).join('')}</tr></thead><tbody>${rows.map(tr).join('')||`<tr><td colspan="${h.length}" class="mut">${src.length?'За цим фільтром нічого немає.':'Рядків поки немає.'}</td></tr>`}${pin.map(tr).join('')}</tbody></table></div>`};
+ const W={
+  day:()=>tb(['Параметр','Значення'],[['Дата',fd(TODAY)],['Клініка',cl]],[],{off:1})+tb(['Показник','Значення'],[['Фактично оплачено',m(sm(()=>1))],['Готівка',m(sm(p=>p.how==='Готівка'))],['Термінал',m(sm(p=>p.how==='Термінал'))],['На рахунок',m(sm(p=>p.how==='На рахунок'))],['Річний супровід',m(sm(p=>p.kd==='s'))],['УЗД',m(sm(p=>/УЗД/.test(p.it)))],['ЕХО',m(sm(p=>/ЕХО/.test(p.it)))],['Косметика / товар',m(sm(p=>p.kd==='t'))],['До звірки за послугами, грн','-'],['Кількість операцій',P.length||'-'],['Залишок чинних договорів, грн',m(Dg.reduce((a,d)=>a+left(d),0))],['Внески на дату - чинні договори, грн',m(Dg.reduce((a,d)=>a+d.parts.filter(p=>p.d===TODAY).reduce((b,p)=>b+p.sum,0),0))]],[1]),
+  sum:()=>{const r=c=>{const q=S.pays.filter(p=>!c||p.cl===c),z=f=>q.filter(f).reduce((a,p)=>a+p.sum,0);return [c||'Усі клініки',m(z(p=>p.how==='Готівка')),m(z(p=>p.how==='Термінал')),m(z(p=>p.how==='На рахунок')),m(z(()=>1)),m(z(p=>p.kd==='s')),q.length||'-']};
+    return tb(['Клініка','Готівка','Термінал','На рахунок','Разом','З них супровід','Операцій'],[...CLS.map(r),r()],[1,2,3,4,5,6],{pin:1})},
+  remp:()=>tb(['Пацієнт','ID супроводу','Телефон','Внесок','Сума','Дата','Стан'],S.dogs.flatMap(d=>d.parts.map((p,i)=>[d,p,i])).filter(([d,p])=>!p.pd||p.pd.at===TODAY&&p.d===TODAY).filter(([d])=>inCl(d.cl))
+    .map(([d,p,i])=>[kn(d.k),d.id,S.kids[d.k].ph,(i+1)+'-й з '+d.parts.length,uah(p.sum),fd(p.d),p.pd?'сплачено сьогодні':p.d===TODAY?'сьогодні':p.d<TODAY?'прострочено':'чекає']),[4]),
+  todo:()=>tb(['Що зробити','Дитина','Деталі','Коли'],tasks().map(t=>[t.t,t.k?kn(t.k):'',t.x,t.e]),[]),
+  sklad:()=>'<p class="mut">Перенесемо, коли подивимось, як влаштований файл.</p>'};
+ const kids=id==='wait'&&S.ed?Object.keys(S.kids).filter(k=>!S.wait.some(w=>w.k===k)).sort((a,b)=>S.kids[a].n.localeCompare(S.kids[b].n,'uk')):[];
+ const bar=!c?(AUTO[id]?`<p class="sm mut" style="margin-bottom:14px">${AUTO[id]} Вручну не змінюється.</p><div class="row shb">${btn('copy','','Створити копію','line')}</div>`:''):`<div class="row shb">${S.ed?btn('edit','','Готово'):btn('edit','','Редагувати','line')+btn('copy','','Створити копію','line')}${S.ed?`${c.X.add?btn('addr','','+ Рядок','line'):''}${id==='wait'?`<select id="wadd" class="sdr" style="width:auto;min-height:44px" aria-label="Додати дитину в лист очікування"><option value="">+ Додати дитину</option>${kids.map(k=>`<option value="${k}">${esc(who(k))}, ${esc(S.kids[k].ph)}</option>`).join('')}</select>`:''}${btn('addc','','+ Колонка','line')}${own?btn('delt','','Видалити таблицю','line'):''}`:''}</div>${S.ed&&c.X.note?`<p class="sm mut" style="margin-bottom:14px">${c.X.note}</p>`:''}`;
+ const f=S.nt,form=f?modal(f.src?'Копія таблиці':'Нова таблиця',`<div class="fm"><label for="ntn">Назва</label><input id="ntn" data-nt="n" autocomplete="off" value="${esc(f.n)}">${f.src?`<p class="lab" id="ntl">Що скопіювати</p><div class="row" role="group" aria-labelledby="ntl">${btn('ntf',1,'З даними','line',` aria-pressed="${f.full}"`)}${btn('ntf',0,'Лише колонки','line',` aria-pressed="${!f.full}"`)}</div>`:`<label for="ntc">Колонки, через кому</label><input id="ntc" data-nt="c" autocomplete="off" placeholder="Дата, Дитина, Коментар" value="${esc(f.c)}">`}<p class="err" role="alert">${f.err}</p>${btn('ntok','',f.src?'Створити копію':'Створити')}</div>`):'';
+ return `<div class="head thd"><h2 tabindex="-1">Таблиці</h2>${btn('ntopen','','<span aria-hidden="true">+</span> Створити таблицю')}</div>${form}
+ <div class="tbl"><nav class="files" aria-label="Файли і вкладки">${S.own.length?`<p>Мої таблиці</p>${S.own.map(t=>btn('sh',t.id,esc(t.n),'',` aria-pressed="${t.id===id}"`)).join('')}`:''}<p>Оплати</p>${SH.slice(0,7).map(x=>btn('sh',x[0],x[2],'',` aria-pressed="${x[0]===id}"`)).join('')}<p>Інші файли</p>${SH.slice(7).map(x=>btn('sh',x[0],`${x[1]}${x[2]?`<small>${x[2]}</small>`:''}`,'',` aria-pressed="${x[0]===id}"`)).join('')}</nav>
+ <section id="sheet"><p class="sm mut">${own?'Мої таблиці':g[1]}</p>${own&&S.ed?`<input class="tname" id="tname" aria-label="Назва таблиці" autocomplete="off" value="${esc(own.n)}">`:`<h3>${own?esc(own.n):g[1]==='Оплати'?g[2]:g[1]}</h3>`}${bar}${['day','pay','nsup','sup','remp','wait'].includes(id)?filt:''}${c?sheet():W[id]()}${id==='sklad'?'':fmenu()}</section></div>`;
+}};
+
+const TABS=[['pay','Швидка оплата'],['day','Підсумки за день'],['nsup','Швидкий супровід'],['remp','Нагадування оплат'],['todo','Завдання адміністратора'],['wait','Лист очікування'],['price','Прайс'],['cal','Google Календар'],['eleks','Doctor Eleks']];
+const SH=[['day','Оплати','Підсумки за день',1],['pay','Оплати','Швидка оплата',1],['nsup','Оплати','Швидкий супровід',1],['sup','Оплати','Супровід'],['sum','Оплати','Зведення оплат'],['remp','Оплати','Нагадування оплат'],['todo','Оплати','Завдання адміністратора'],
+ ['wait','Лист очікування','3 файли: Львів, Винники, Шептицький'],['opsh','Оплати, Шептицький',''],['price','Прайс',''],['sklad','Склад','']];
+const TX={
+ pay:'Швидка оплата: натисніть на дитину в календарі, оплата в її картці. Рядок у таблиці з\'являється сам.',
+ day:'Підсумки за день: рахуються самі з оплат. Те саме видно в Аналітиці.',
+ nsup:'Швидкий супровід: кнопка "Оформити супровід" у візиті дитини. Кінець, вартість і внески рахуються самі.',
+ remp:'Нагадування оплат: у день внеску справа з\'являється за кнопкою "Дзвінки і справи".',
+ todo:'Завдання адміністратора: за кнопкою "Дзвінки і справи" зліва. Збираються самі.',
+ wait:'Лист очікування: один на три клініки, за кнопкою "Дзвінки і справи".',
+ price:'Прайс: послуги й ціни вже стоять в оплаті. Адміністратор лише відмічає, що зробили.',
+ cal:'Google Календар: записують тільки тут. У Google Календар лікаря запис копіюється сам.',
+ eleks:'Doctor Eleks лишається: медичний запис роблять там, бо через нього дані йдуть в eHealth.'};
+const V0=k=>(S.visits.find(v=>v.k===k)||{}).id;
+const GO={ // що відкрити і що обвести
+ pay:()=>[{f:'pay',k:'sofia',v:V0('sofia')},'b-pay'],price:()=>[{f:'pay',k:'sofia',v:V0('sofia')},'b-price'],day:()=>[null,''],
+ nsup:()=>[{k:'sofia',v:V0('sofia')},'b-sup'],remp:()=>[{f:'side',g:'pay'},'b-due'],todo:()=>[{f:'side',g:'call'},'b-todo'],wait:()=>[{f:'side',g:'wait'},'b-wait'],cal:()=>[null,'cal'],eleks:()=>[null,'']};
+const kidsList=()=>{
+ const l=search(S.q).filter(k=>S.pf==='all'||!!dogOf(k)===(S.pf==='yes'));
+ $('kn').textContent='Знайдено: '+l.length;
+ $('kids').innerHTML=l.map(k=>{const v=nextOf(k);return `<li>${btn('pcard',k,esc(who(k)),'nm')}<span>${esc(S.kids[k].ph)}</span><span>${annual(k)}</span><span${v?'':' class="mut"'}>${v?dy(v.day).s+', '+v.t:'Немає запису'}</span>${btn('book',k,'Записати','',` aria-label="Записати: ${esc(who(k))}"`)}</li>`}).join('')||`<li class="mut">Нікого не знайшли. Перевірте ім'я або телефон, чи додайте нову дитину.</li>`;
+};
+const ICO='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zM2 6.5h12M7 2v12M2 10.3h12"/></svg>';
+const chrome=()=>{
+ const i=VIEWS.findIndex(v=>v[0]===S.v);
+ if(!$('slide'))$('ruler').innerHTML='<div class="slide" id="slide"></div>'+VIEWS.map(v=>`<a href="#${v[0]}" id="nav-${v[0]}"><small>${v[1]}</small><b>${v[2]}</b></a>`).join('');
+ VIEWS.forEach(v=>v[0]===S.v?$('nav-'+v[0]).setAttribute('aria-current','page'):$('nav-'+v[0]).removeAttribute('aria-current'));
+ $('slide').style.transform=`translateX(${i*100}%)`;
+ $('oldw').hidden=S.v!=='kalendar';
+ if(!$('tab-pay'))$('tabs').innerHTML=TABS.map(t=>btn('tab',t[0],(t[0]==='eleks'?'':ICO)+t[1])).join('');
+ TABS.forEach(t=>$('tab-'+t[0]).setAttribute('aria-pressed',S.tab===t[0]));
+ $('ans').hidden=!S.tab;$('ans').innerHTML=esc(S.tab?TX[S.tab]:'')+(S.tab&&SH.some(x=>x[0]===S.tab)?btn('sheet',S.tab,'Відкрити таблицю','line'):'');
+};
+let calPos=null,shown=null;const KEEP=['.shw','.files','#fvl'];
+const draw=o=>{
+ const f=document.activeElement&&document.activeElement.id,c0=$('cal'),y0=scrollY,cs=c0&&S.v==='kalendar'?[c0.scrollLeft,c0.scrollTop]:null,bk=!c0&&S.v==='kalendar'&&calPos;
+ const kp=S.v==='tablytsi'&&shown===S.sh?KEEP.map(q=>[...$('main').querySelectorAll(q)].map(e=>[e.scrollLeft,e.scrollTop])):null;
+ $('main').innerHTML=SC[S.v]();chrome();shown=S.v==='tablytsi'?S.sh:null;if(kp)KEEP.forEach((q,i)=>$('main').querySelectorAll(q).forEach((e,j)=>{if(kp[i][j])[e.scrollLeft,e.scrollTop]=kp[i][j]}));fplace();if(cs&&$('cal'))[$('cal').scrollLeft,$('cal').scrollTop]=cs;if(cs&&!$('cal'))calPos=[...cs,y0];if(bk&&$('cal')){[$('cal').scrollLeft,$('cal').scrollTop]=bk;if(o!=='view')scrollTo(0,bk[2]);calPos=null}
+ if($('q')){$('q').value=S.q;kidsList();$('q').oninput=e=>{S.q=e.target.value;kidsList()}}
+ if(o==='view'){scrollTo(0,0);if(!S.tab)$('main').querySelector('h2').focus({preventScroll:true})}
+ else if(o==='panel'&&$('ph')){const h=$('ph');h.focus({preventScroll:true});const y=h.getBoundingClientRect().top;if(y<0||y>innerHeight-160)scrollTo(0,scrollY+y-90)}
+ else if(f&&$(f))$(f).focus({preventScroll:true});
+};
+const light=()=>{
+ if(!S.tab||S.v!=='kalendar')return;
+ const g=GO[S.tab]();S.sel=g[0];S.open=!!g[0];S.book=null;S.from=null;S.day=0;S.grp='p';S.one=null;S.mo=null;S.vw='day';
+ draw();const e=g[1]&&$(g[1]);if(!e)return;
+ e.classList.add('lit');const r=e.getBoundingClientRect();
+ if(r.top<0||r.top>innerHeight*.55)scrollTo({top:scrollY+r.top-Math.min(200,innerHeight*.25),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+};
+const toast=(x,u)=>{clearTimeout(timer);$('toast').innerHTML=x?`<span>${x}</span>${u?'<button id="undo" data-a="undo">Скасувати</button>':''}`:'';if(x)timer=setTimeout(()=>toast(''),9000)};
+const mut=(x,fn,o)=>{prev=JSON.stringify(S);fn();S.log.unshift([T(S.min),x]);S.min++;draw(o);toast(x,1)};
+// правка таблиці: час у прототипі не рухає, скасувати можна
+const edt=(x,fn)=>{prev=JSON.stringify(S);fn();draw();toast(x,1)};
+const book=(k,v,o)=>mut(`${o?o.n+', '+age(o):who(k)}: запис на ${dy(v.day).s}, ${v.t}. Мамі пішла SMS, лікарю - запис у Google Календар`,()=>{
+ if(o)S.kids[k]=o;clean();
+ Object.assign(v,{k,st:'sent',items:[doc(v)],pay:0});S.wait=S.wait.filter(w=>w.k!==k);const c=kidCall(k),sd=S.v==='kalendar'&&S.open&&S.sel&&S.sel.f==='side';if(c){c.s='done';c.v=v.id}S.act=null;
+ if(!S.visits.includes(v))S.visits.push(v);S.book=null;if(!sd){S.day=v.day;show(v.col);S.mo=null}if(!sd){S.sel={f:'msg',k,v:v.id};S.open=S.v!=='kalendar'}},S.v==='kalendar'?'':'panel');
+const pay=(id,how)=>{const v=visit(id),sum=cost(v),st=stOf(v.k),g=live(v.k);mut(`${who(v.k)}: ${sum?'оплата '+uah(sum)+', '+how.toLowerCase():'візит за супроводом відмічено'}`,()=>{
+ v.pay={sum,how,at:T(S.min)};
+ v.items.forEach(i=>{const p=i===doc(v)&&bySup(v)?0:PRICE[i][1];S.kids[v.k].h.push([11,i===doc(v)?i:PRICE[i][0],p]);
+  if(p)S.pays.push(prow({cl:clv(v),k:v.k,it:PRICE[i][0],dc:i==='blood'||i==='vac'?'Медсестра':DR[v.col].n,st,sid:g?g.id:'',how,sum:p,vid:v.id,hi:S.kids[v.k].h.length-1}))})})};
+const inst=(k,how)=>{const g=dogOf(k),p=g.parts.find(p=>!p.pd&&p.d<=TODAY),n=g.parts.indexOf(p)+1;mut(`${who(k)}: ${n}-й внесок за супровід ${uah(p.sum)}, ${how.toLowerCase()}`,()=>{
+ p.pd={at:TODAY,how};S.pays.push(prow({cl:g.cl,k,it:`Річний супровід, ${n}-й внесок`,dc:'Педіатр',st:'супровід',sid:g.id,how,sum:p.sum,kd:'s'}))})};
+const aim=c=>{const w=S.wait.find(x=>x.k===c.k),v=S.visits.find(x=>x.k===c.k),j=w?DR.findIndex(d=>d.sp===w.d):v?v.col:0;S.act=c.id;S.dr=j<0?0:j;S.sd=0};
+const step=()=>{draw();const e=$('chain');if(!e)return;const b=e.querySelector('button,select');b&&b.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})};
+const show=i=>{S.dr=i;S.one=null;if(S.grp!=='all')S.grp=grOf(i)};
+// записують лише в календарі: з інших екранів переходимо туди з уже обраною дитиною
+let after=null;const toCal=f=>{after=f;location.hash='kalendar'},clean=()=>{S.nw=false;S.fq='';S.form={n:'',a:'',ph:'',src:''};S.err=''};
+const ACT={
+ pf(i){S.pf=i;draw()},pcard(k){S.sf=null;S.from=null;S.sel={k};S.open=true;draw('panel')},
+ addp(){clean();S.fq=S.q;S.sel={f:'add'};S.open=true;draw('panel');ACT.nwopen()},
+ nwopen(){const q=S.fq.trim();S.nw=true;S.form={...S.form,...(/^[\d\s()+-]+$/.test(q)?{ph:q}:{n:q})};draw();$('fn').focus({preventScroll:true})},
+ nwback(){S.nw=false;S.err='';draw();$('fq').focus({preventScroll:true})},
+ tab(i){S.tab=S.tab===i?null:i;S.tab?light():draw()},
+ day(i){S.day=+i;S.mo=null;S.open=false;draw()},open(i){S.vw='day';ACT.day(i)},
+ step(i){const m=S.vw==='month',w=S.vw==='week';let n=m?off(shift(ds(S.day).slice(0,8)+'01',+i)):S.day+ +i*(w?7:1);if(!wd(n))n+=m||w?1:+i;ACT.day(Math.max(0,Math.min(LAST,n)))},
+ vw(i){S.vw=i;S.mo=null;draw()},mo(i){S.mo=+i;draw()},
+ grp(i){S.grp=i;S.one=null;const l=GR.find(g=>g[0]===i)[2];if(!l.includes(S.dr))S.dr=l[0];draw();if($('cal'))$('cal').scrollLeft=0},
+ wk(i){S.dr=+i;S.one=null;S.vw='week';draw()},side(){const on=S.open&&(S.sel||{}).f==='side';S.sel={f:'side'};S.from=null;S.open=!on;draw(on?'':'panel')},tv(i){S.tv=i;S.sel={f:'side',g:S.sel.g};S.open=true;draw('panel');$('tv-'+i).focus({preventScroll:true})},tg(i){S.sel={f:'side',g:i};draw()},
+ slot(i){clean();const v=visit(i);S.from=null;S.vw='day';S.day=v.day;S.mo=null;show(v.col);S.lf=false;S.sel={f:'pay',k:null,v:i};S.open=true;draw('panel')},
+ kcard(k){S.from=S.sel&&S.sel.f==='side'?{f:'side',g:S.sel.g}:S.from;S.sf=null;S.sel={f:'k',k,v:(kidVisit(k)||{}).id};S.open=true;draw('panel')},
+ sd(i){S.sd=+i;draw()},
+ nextv(i,b){if(S.v!=='kalendar')return toCal(()=>ACT.nextv(i,b));const k=b.dataset.k,n=inM(+b.dataset.m);S.book=k;S.sf=null;const pv=kidVisit(k);if(pv)S.dr=pv.col;S.day=n;S.mo=null;S.vw='day';show(S.dr);S.open=false;draw();const c=$('c-'+S.dr);if(c)$('cal').scrollLeft=c.offsetLeft-60;$('main').scrollIntoView()},
+ pick(i,b){S.from=null;clean();const v=visit(i);S.lf=b.getBoundingClientRect().left>innerWidth*.55;S.sf=null;S.sel={f:'pay',k:isFree(v)?null:v.k,v:i};S.open=true;draw('panel')},
+ close(){if(S.nt){const f=S.nt.from;S.nt=null;draw();return $(f)&&$(f).focus({preventScroll:true})}const v=S.sel&&S.sel.v;if(S.v==='kalendar'&&S.from&&S.sel&&S.sel.k){S.sel=S.from;S.from=null;S.sf=null;return draw('panel')}const ad=S.sel&&S.sel.f==='add';S.from=null;S.open=false;S.sf=null;draw();if(ad&&$('addopen-'))$('addopen-').focus({preventScroll:true});if(S.v==='kalendar'&&v&&$(v))$(v).focus({preventScroll:true});const p=S.v==='patsienty'&&S.sel&&(S.sel.k?$('pcard-'+S.sel.k):$('addp-'));if(p){p.focus({preventScroll:true});p.scrollIntoView({block:'center'})}},
+ book(i){if(S.v!=='kalendar')return toCal(()=>ACT.book(i));S.book=i;S.sd=0;{const w=S.wait.find(x=>x.k===i),j=w?DR.findIndex(d=>d.sp===w.d):-1;if(j>=0)S.dr=j}show(S.dr);if(S.vw==='month')S.vw='day';S.open=false;S.day=S.day||1;draw()},unbook(){S.book=null;draw()},
+ addopen(){clean();S.sd=0;S.sel={f:'add'};S.open=true;S.book=null;draw('panel');$('fq')&&$('fq').focus({preventScroll:true})},
+ addold(k,b){const v=b.dataset.v&&visit(b.dataset.v);if(v)return book(k,v);clean();S.v==='patsienty'?ACT.pcard(k):ACT.book(k)},
+ addnew(i){
+  const f=S.form,n=f.n.trim().replace(/\s+/g,' '),d=f.ph.replace(/\D/g,'');
+  S.err=!n?"Вкажіть ім'я дитини.":!/^[\p{L}'ʼ -]+$/u.test(n)?'В імені можуть бути лише літери, пробіл, апостроф і дефіс.':f.a===''?'Оберіть вік.':!/^[\d +()-]+$/.test(f.ph)||d.length<10?'Вкажіть телефон мами, щонайменше 10 цифр: на нього піде повідомлення.':'';
+  if(S.err)return draw();
+  const k='n'+Object.keys(S.kids).length,o={n:n[0].toUpperCase()+n.slice(1),a:+f.a,ph:f.ph.trim(),src:f.src||'Невідомо',h:[]},v=i&&visit(i);
+  if(v)return book(k,v,o);
+  if(S.v==='patsienty'){mut(`${o.n}, ${age(o)}: додано в базу`,()=>{S.kids[k]=o;clean();S.q=o.n;S.pf='all';S.open=false;S.sel=null});const e=$('pcard-'+k);e&&e.focus();return}
+  mut(`${o.n}, ${age(o)}: додано в базу. Оберіть час`,()=>{S.kids[k]=o;S.form={n:'',a:'',ph:'',src:''};S.err='';S.nw=false;S.book=k;S.open=false;S.day=S.day||1},'panel');
+ },
+ put(i,b){book(b.dataset.k,visit(b.dataset.v||i))},
+ item(i,b){const v=visit(b.dataset.v),s=b.dataset.s;v.items=v.items.includes(s)?v.items.filter(x=>x!==s):[...v.items,s];if(!v.items.length)v.items=[doc(v)];draw()},
+ how:(i,b)=>pay(b.dataset.v,b.dataset.h),free:i=>pay(i,''),shw:(i,b)=>inst(b.dataset.k,b.dataset.h),
+ ns(i){const v=visit(i),k=v.k;mut(`${who(k)}: не прийшли на ${v.t}. У візити не рахується`,()=>{v.st='ns';S.kids[k].ns=(S.kids[k].ns||0)+1;S.calls.push({id:'c'+(S.calls.length+1),k,x:`Не прийшли о ${v.t}. Перезаписати`,s:'open'});})},
+ supk(k){S.from=S.sel&&S.sel.f==='side'?{f:'side',g:S.sel.g}:null;S.sel={f:'sup',k};S.open=true;S.sf=null;S.book=null;draw('panel')},
+ supnew(k){const v=kidVisit(k);S.sf={k,pk:1,cl:v?clv(v):'Львів',st:TODAY,err:''};draw();$('sfpk-1')&&$('sfpk-1').focus({preventScroll:true})},
+ sfpk(i){S.sf.pk=+i;S.sf.err='';draw()},
+ sfx(){const k=S.sf.k;S.sf=null;draw();$('supnew-'+k)&&$('supnew-'+k).focus({preventScroll:true})},
+ sfpay(j,b){
+  const f=S.sf,k=f.k,a=S.kids[k].a,pr=vgp(a,tpOf(k)),n=f.pk?2:1,h=b.dataset.h;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f.st)||f.st<shift(TODAY,-1)||f.st>shift(TODAY,1)){f.err='Дата початку: не раніше ніж місяць тому і не пізніше ніж через місяць.';return draw()}
+  const id='С-0'+(132+S.dogs.length),tp=tpOf(k);
+  mut(`${who(k)}: супровід ${id} оформлено, ${uah(pr/n)}, ${h.toLowerCase()}`,()=>{
+   S.dogs.push({id,k,cl:f.cl,pk:PK[f.pk],vg:vg(a),tp,price:pr,st:f.st,en:shift(f.st,12,-1),nw:1,parts:[{d:f.st,sum:pr/n,pd:{at:TODAY,how:h}},...(n>1?[{d:shift(f.st,6),sum:pr/n,pd:null}]:[])]});
+   S.pays.push(prow({cl:f.cl,k,it:n>1?'Річний супровід, 1-й внесок':'Річний супровід, рік',dc:'Педіатр',st:'супровід',sid:id,how:h,sum:pr/n,kd:'s'}));S.sf=null})},
+ sheet(i){S.sh=i;S.ed=false;location.hash==='#tablytsi'?draw('view'):location.hash='tablytsi'},
+ sh(i){S.sh=i;S.ed=false;S.fm=null;draw()},edit(){S.ed=!S.ed;S.fm=null;draw()},
+ flt(i){S.fm=S.fm===+i?null:+i;S.fs='';draw();if(S.fm!=null)$('srt-1').focus({preventScroll:true})},fok(){const i=S.fm;S.fm=null;draw();$('flt-'+i)&&$('flt-'+i).focus({preventScroll:true})},
+ srt(i){fmut(F=>{F.s=F.s&&F.s[0]===S.fm&&F.s[1]===+i?null:[S.fm,+i]})},fall(i){const l=fhits().map(x=>x[0]);fmut(F=>{const h=(F.f[S.fm]||[]).filter(x=>!l.includes(x));F.f[S.fm]=+i?h:[...h,...l]})},
+ fclr(){S.fs='';fmut(F=>{delete F.f[S.fm];if(F.s&&F.s[0]===S.fm)F.s=null})},frst(){S.fm=null;delete S.fl[S.sh];draw()},
+ addr(){const cl=sheetCl();let k;edt('Рядок додано',()=>{delete S.fl[S.sh];k=cur().X.add(cl==='Усі клініки'?'Львів':cl)});const e=document.querySelector(`#sheet td [data-k="${k}"]:not(select)`);e&&e.focus()},
+ delr(k){edt('Рядок видалено',()=>{const X=cur().X;X.rm(X.rows().find(q=>X.key(q)===k))})},
+ addc(){let n;edt('Колонку додано',()=>{const c=cur();if(!c.own)S.xc[c.id]=c.x;n=c.x.c.push('Нова колонка')-1});const e=$('ch-'+n);e.focus();e.select()},
+ delc(i){edt('Колонку видалено',()=>{delete S.fl[S.sh];S.fm=null;const x=cur().x;x.c.splice(+i,1);Object.values(x.v).forEach(r=>r.splice(+i,1))})},
+ delt(){edt('Таблицю видалено',()=>{S.own=S.own.filter(t=>t.id!==S.sh);delete S.fl[S.sh];S.sh='pay';S.ed=false})},
+ ntopen(){S.nt={n:'',c:'',err:'',from:'ntopen-'};draw();$('ntn').focus()},
+ copy(){const t=S.own.find(t=>t.id===S.sh),g=SH.find(x=>x[0]===S.sh);S.nt={n:(t?t.n:g[1]==='Оплати'?g[2]:g[1])+' (копія)',c:'',err:'',src:1,full:true,from:'copy-'};draw();$('ntn').focus();$('ntn').select()},
+ ntf(i){S.nt.full=i==='1';draw()},
+ ntok(){const f=S.nt,n=f.n.trim(),c=f.c.split(',').map(x=>x.trim()).filter(Boolean);if(!n){f.err='Впишіть назву таблиці.';draw();return $('ntn').focus()}
+  S.nt=null;const src=f.src&&grab();
+  edt(`${src?'Копію':'Таблицю'} "${esc(n)}" створено`,()=>{const id='t'+ ++S.pid,v={},rows=src&&f.full&&src.rows.length?src.rows:[[],[],[]],r=rows.map(x=>{const k='r'+ ++S.pid;v[k]=x;return k});S.own.push({id,n,c:src?src.c:c.length?c:['Колонка 1','Колонка 2','Колонка 3'],r,v});S.sh=id;S.ed=true;S.fm=null});$('cx-'+cur().own.r[0]+'-0').focus()},
+ cl(i){S.cl=+i?CLS[i-1]:'Усі клініки';draw()},
+ no(i){const v=visit(i),k=v.k;mut(`${who(k)}: візит скасовано, час вільний. Оберіть новий`,()=>{v.st='no';const c=kidCall(k)||{id:'c'+(S.calls.length+1),k};if(!S.calls.includes(c))S.calls.push(c);Object.assign(c,{x:`Скасували візит ${dy(v.day).s} о ${v.t}`,s:'talk',at:T(S.min)});aim(c);S.dr=v.col;},'panel')},
+ call(i){S.calls.forEach(c=>{if(c.s==='calling')c.s='open'});call(i).s='calling';S.act=i;step()},
+ took(i){const c=call(i);mut(`${who(c.k)}: взяли слухавку. Оберіть час`,()=>{c.s='talk';c.at=T(S.min);aim(c)});step()},
+ miss(i){const c=call(i);mut(`${who(c.k)}: не взяли слухавку. Лишається в "Передзвонити"`,()=>{c.s='open';c.tries=(c.tries||0)+1;c.at=T(S.min);S.act=null});const b=$('call-'+i);b&&b.focus({preventScroll:true})},
+ act(i){aim(call(i));step()},
+ nobk(i){const c=call(i);mut(`${who(c.k)}: поговорили, запис не потрібен`,()=>{c.s='done';c.v=null;S.act=null})},
+ demo(){S.tab='pay';location.hash='kalendar'},
+ undo(){const v=S.v;S={...JSON.parse(prev),v};draw();toast('Скасовано')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a!=='tab'&&a!=='demo')S.tab=null;if(S.v==='kalendar'&&S.open&&a!=='side'&&a!=='undo'&&!S.sel.k&&!b.closest('.pop,.tsk'))S.open=false;ACT[a](b.dataset.i,b)});
+document.addEventListener('click',e=>{if(S.v==='kalendar'&&S.open&&S.sel&&!S.sel.k&&!e.defaultPrevented&&e.target.isConnected&&!e.target.closest('.pop,.bd,.tsk,[data-a],#toast')){S.open=false;draw()}});
+document.addEventListener('click',e=>{const m=document.querySelector('.fmenu');if(!m||e.target.closest('.fmenu,[data-a=flt]'))return;const b=$('flt-'+S.fm);S.fm=null;m.remove();b&&b.setAttribute('aria-expanded',false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.fmenu')){e.stopImmediatePropagation();ACT.fok()}});
+let dn=null;document.addEventListener('pointerdown',e=>{dn=e.target});
+document.addEventListener('click',e=>{if((S.open||S.nt)&&dn===e.target&&e.target.classList.contains('bd'))ACT.close()});
+document.addEventListener('keydown',e=>{const m=document.querySelector('.bd');if(!m)return;if(e.key==='Escape'){e.stopImmediatePropagation();return ACT.close()}
+ if(e.key==='Tab'){const l=[...m.querySelectorAll('button,input,select')],a=document.activeElement;if(!m.contains(a)||a===l[e.shiftKey?0:l.length-1]||e.shiftKey&&a.id==='ph'){e.preventDefault();l[e.shiftKey?l.length-1:0].focus()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.open||S.book)&&S.v!=='analityka'){S.open=false;S.book=null;draw()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||t.tagName!=='INPUT')return;
+ if(t.dataset.nt)return ACT.ntok();const td=t.closest('.sh td');if(!td)return;const tr=td.parentNode.nextElementSibling,n=tr&&tr.children[td.cellIndex].querySelector('input,select');n?n.focus():t.blur()});
+$('reset').addEventListener('click',()=>{S=start();toast('');location.hash==='#kalendar'?draw('view'):location.hash='kalendar'});
+const route=()=>{const h=location.hash.slice(1).replace(/^zvit$/,'analityka').replace(/^kartka$/,'patsienty');S.v=VIEWS.some(v=>v[0]===h)?h:'kalendar';S.open=false;S.book=null;S.nt=null;S.fm=null;draw('view');light();const f=after;after=null;f&&f()};
+addEventListener('hashchange',route);
+$('ruler').addEventListener('click',e=>{const a=e.target.closest('a[aria-current]');if(a){e.preventDefault();route()}});
+document.addEventListener('change',e=>{
+ const t=e.target,D=t.dataset,val=t.value.trim();
+ if(D.fv){const x=fvals()[D.fv];return fmut(F=>{const h=F.f[S.fm]||[];F.f[S.fm]=t.checked?h.filter(y=>y!==x):[...h,x]})}
+ if(t.id==='wadd'){if(t.value)edt('Додано в лист очікування',()=>{delete S.fl[S.sh];const cl=sheetCl();S.wait.push({k:t.value,d:'Педіатр',x:'будь-який час',cl:cl==='Усі клініки'?'Львів':cl})});return}
+ if(D.ce||D.cx||D.ch||t.id==='tname'){
+  const c=cur(),was=JSON.stringify(S);let bad;
+  if(D.ce){const q=c.X.rows().find(q=>c.X.key(q)===D.k),o=c.X.cols[D.ce];bad=o.set(q,val);c.X.cols.forEach((y,i)=>{const el=$('ce-'+D.k+'-'+i);if(el&&y.n)el.value=(y.e||y.v)(q)??''});if(bad)t.value=(o.e||o.v)(q)??''}
+  else if(D.cx){const a=c.x.v[D.k]=c.x.v[D.k]||[];for(let i=0;i<D.cx;i++)a[i]=a[i]||'';a[D.cx]=val}
+  else if(!val){bad='Назва не може бути порожньою.';t.value=D.ch?c.x.c[D.ch]:c.own.n}
+  else if(D.ch)c.x.c[D.ch]=val;else{c.own.n=val;$('sh-'+c.own.id).textContent=val}
+  if(bad)return toast(bad);prev=was;return toast('Збережено',1);
+ }
+ if(e.target.dataset.dt){
+  const x=e.target.value;if(!x)return;let n=off(x);
+  if(!(n>=0&&n<=LAST)){draw();return toast('Оберіть дату від сьогодні і до року наперед.')}
+  if(!wd(n)){n++;toast(`${dy(n-1).s} - неділя, клініка не працює. Показуємо понеділок.`)}
+  S.sd=n;return draw();
+ }
+ if(e.target.dataset.one){const x=e.target.value;if(S.vw==='week')S.dr=+x;else S.one=x===''?null:+x;return draw()}
+ if(e.target.dataset.dr){S.dr=+e.target.value;return draw()}
+ const f=e.target.dataset.sf;if(!f||!S.sf)return;S.sf[f]=e.target.value;S.sf.err='';draw()});
+document.addEventListener('input',e=>{if(e.target.id==='fs'){S.fs=e.target.value;$('fvl').innerHTML=flist();return}if(e.target.dataset.nt){S.nt[e.target.dataset.nt]=e.target.value;return}if(e.target.id==='fq'){S.fq=e.target.value;$('fr').innerHTML=found();return}const f=e.target.dataset.f;if(!f)return;S.form={...S.form,[f]:e.target.value};if(f==='n'&&$('fm'))$('fm').innerHTML=matches()});
+const hot=window.claude&&window.claude.hot;
+const boot=d=>{if(d&&d.kids&&d.visits&&d.dogs&&d.pays&&d.tv&&'act' in d&&'pf' in d&&d.own&&d.price&&d.fl)S=d;S.calls.forEach(c=>{if(c.s==='calling')c.s='open'});route()};
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
