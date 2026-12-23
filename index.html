@@ -32,12 +32,12 @@ header{padding-block:10px}header .w{display:flex;flex-wrap:wrap;align-items:cent
 h1{font-size:17px;font-weight:600}header p{color:var(--mute);font-size:14px;flex:1 1 220px}header button{font-size:14px;padding:6px 14px}
 
 nav{background:var(--lav);color:var(--ink)}
-.ruler{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:20px;
+.ruler{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));padding-bottom:20px;
 background:repeating-linear-gradient(90deg,var(--act) 0 1.5px,transparent 1.5px 2.5%) 0 100%/100% 8px no-repeat,repeating-linear-gradient(90deg,var(--act) 0 2px,transparent 2px 12.5%) 0 100%/100% 15px no-repeat}
 .ruler a{position:relative;z-index:1;color:inherit;text-decoration:none;padding:11px 14px 12px;min-height:66px;transition:color .3s}
 .ruler small{display:block;font-size:13px;line-height:1.25}.ruler b{display:block;font-size:clamp(14px,1.9vw,19px);font-weight:600;line-height:1.2}
 .ruler a[aria-current]{color:var(--on-act)}.ruler a:focus-visible{outline-color:var(--on-yel);outline-offset:-4px;box-shadow:none}
-.slide{position:absolute;inset:0 auto 0 0;width:25%;background:var(--act);transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+.slide{position:absolute;inset:0 auto 0 0;width:calc(100%/var(--n,4));background:var(--act);transition:transform .35s cubic-bezier(.3,.8,.3,1)}
 
 .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0 3px;scrollbar-width:thin}.tabs button{flex:none}
 .tabs button{display:flex;align-items:center;gap:7px;min-height:44px;font-size:14px;font-weight:500;padding:6px 12px;border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;background:var(--soft);color:var(--ink)}
@@ -208,7 +208,7 @@ button.gn[data-a]{background:var(--act);border-color:var(--act);color:var(--on-a
 .st{display:inline-block;font-size:14px;font-weight:600;color:var(--rasp)}.st.ok{color:var(--ok)}li.dn button.nm{text-decoration-color:var(--rule);color:var(--mute)}
 .chn{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:14px;margin-top:10px;display:grid;gap:12px;min-width:0}.chn ol{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:0;margin:0;counter-reset:s}.chn ol li{counter-increment:s;font-size:14px;color:var(--mute);background:none;border:0;padding:0}.chn ol li::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--rule);margin-right:7px;font-size:13px}
 .chn ol li.on{color:var(--ink);font-weight:600}.chn ol li.on::before,.chn ol li.dn::before{background:var(--act);border-color:var(--act);color:var(--on-act)}.chn p.big{font-size:22px;font-weight:600;color:var(--ink)}.chn .row button{font-size:15px;padding:8px 14px}
-.brd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}.brd section{background:var(--soft);border-radius:14px;padding:14px;min-width:0}.brd h4{display:flex;justify-content:space-between}.brd .chn h4{display:block}.brd h4 span{font-weight:400}.brd section>ul{display:grid;gap:10px}.brd .cd,.brd li.no{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:12px;min-width:0}.brd .cd.act{border:2px solid var(--act)}.brd li.no{background:none;border-style:dashed;font-size:14px}.brd .cd>button{width:100%;margin-top:10px;font-size:15px;padding:6px 10px}.brd .chn section{background:none;padding:0}
+.brd{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:16px;align-items:start}.brd section{background:var(--soft);border-radius:14px;padding:14px;min-width:0}.brd h4{display:flex;justify-content:space-between}.brd .chn h4{display:block}.brd h4 span{font-weight:400}.brd section>ul{display:grid;gap:10px}.brd .cd,.brd li.no{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:12px;min-width:0}.brd .cd.act{border:2px solid var(--act)}.brd li.no{background:none;border-style:dashed;font-size:14px}.brd .cd>button{width:100%;margin-top:10px;font-size:15px;padding:6px 10px}.brd .chn section{background:none;padding:0}
 @media(max-width:940px){.brd{grid-template-columns:minmax(0,1fr)}.grp .sdr{margin-left:0;flex:1 1 100%}}
 @media(max-width:560px){.tr{grid-template-columns:minmax(0,1fr)}.sg button{font-size:14px;padding:8px 11px}}
 :root .an{display:inline-block;font-size:14px;font-weight:600;line-height:1.35;padding:2px 10px;border-radius:12px;background:var(--lav);color:var(--ink)}.an.half{background:var(--yel);color:var(--on-yel)}.an.none{background:none;padding-inline:0;font-weight:400;color:var(--mute)}
@@ -229,10 +229,22 @@ button.gn[data-a]{background:var(--act);border-color:var(--act);color:var(--on-a
 #sheet{position:relative}.fmenu{position:absolute;z-index:8;width:300px;max-width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:14px;display:grid;gap:10px;box-shadow:0 14px 40px light-dark(rgb(0 7 26/.24),rgb(0 0 0/.6))}.fmenu .row button{flex:1 1 auto;font-size:14px;padding:5px 10px;min-height:40px}.fmenu button[aria-pressed=true]{background:var(--lav);border-color:var(--act)}
 #fvl{max-height:210px;overflow:auto;border-block:1px solid var(--rule);padding-block:4px}#fvl label{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px;line-height:1.3;cursor:pointer}#fvl input{width:18px;height:18px;flex:none;accent-color:var(--act)}
 .sh td.lk{color:var(--mute)}.shw{position:relative}
+/* шар прототипу: жовтий пунктир, у продукті його не буде */
+:root{--px:light-dark(#b88700,#d9ab2b)}
+header{border-bottom:2px dashed var(--px)}header p{flex:1 1 100%;order:3}header #epx{color:var(--ink);font-weight:500;order:2}header #reset{margin-left:auto}
+.pxb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}.pxb button{background:transparent;color:var(--ink);border:2px dashed var(--px);min-width:44px}.pxb button[aria-pressed=true]{border-style:solid;background:light-dark(#fff3cc,#4a3a08)}.pxb #tz-{margin-left:10px}
+.q{font-size:14px;line-height:1.4;color:var(--mute);background:var(--soft);border:1.5px dashed var(--px);border-radius:8px;padding:8px 11px;margin-top:12px;max-width:80ch}.q b{font-weight:600}
+.frt{display:none}.tz .frt{display:inline-block;font:500 13px/1.3 Montserrat,sans-serif;letter-spacing:0;color:var(--ink);background:light-dark(#fff3cc,#4a3a08);border:1.5px dashed var(--px);border-radius:6px;padding:1px 7px;margin:2px 0 2px 6px;vertical-align:middle}
+.tv{border:1.5px dashed var(--px);border-radius:10px;padding:6px 10px}
+.kal>.l{grid-template-rows:auto 1fr}.kal .gm{grid-column:2;grid-row:1/span 2}.kal .qs{grid-column:1}.qs .q:first-child{margin-top:0}.one{max-width:660px}
+.pl.nop li,.nop.plh{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr) 120px}
+@media(max-width:940px){.kal .gm,.kal .qs{grid-column:auto;grid-row:auto}.kal .qs{order:3}}
+@media(max-width:560px){header h1{font-size:15px;flex:1}header #reset{font-size:13px;padding:4px 10px}.pxb{order:1;flex:1 1 100%;gap:5px;flex-wrap:nowrap}.pxb button{padding:4px 8px;min-width:42px;font-size:14px}.pxb #tz-{margin-left:auto;white-space:nowrap}header p{font-size:13px;line-height:1.35}}
+@media(max-width:820px){.pl.nop li{grid-template-columns:minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
-<header><div class="w"><h1>Прототип для Мініполікліники</h1><p>VardiTech. Ціни консультацій і супроводу - із сайту клініки. Лікарі, діти, записи, графік і дзвінки вигадані, повідомлення нікому не йдуть.</p><button class="line" id="reset">Почати спочатку</button></div></header>
+<header><div class="w"><h1>Прототип для Мініполікліники</h1><div class="pxb" id="pxb"></div><p>VardiTech. Ціни консультацій і супроводу - із сайту клініки. Лікарі, діти, записи, графік і дзвінки вигадані, повідомлення нікому не йдуть.</p><button class="line" id="reset">Почати спочатку</button><p id="epx" aria-live="polite"></p></div></header>
 <nav aria-label="Розділи"><div class="w"><div class="ruler" id="ruler"></div></div></nav>
 <div class="w" id="oldw"><div class="tabs" id="tabs"></div><p class="ans" id="ans" aria-live="polite"></p></div>
 <main class="w" id="main"></main>
@@ -244,7 +256,12 @@ const pl=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%1
 const M=t=>{const[a,b]=t.split(':');return a*60+ +b},T=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
 const uah=n=>n.toLocaleString('uk-UA',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})+' грн';
 
-const VIEWS=[['kalendar','Записи, дзвінки і справи','Календар'],['patsienty','Пошук і річна оплата','Пацієнти'],['analityka','Каса і реклама','Аналітика'],['tablytsi','Ваші Google-таблиці','Таблиці']];
+// етап: 1 не губимо пацієнтів, 2 шлях пацієнта, 3 неробочий час, 4 каса і таблиці. Кожен наступний додається до попередніх
+let EP=1;
+const EPS=['Етап 1. Не губимо пацієнтів: записи, повідомлення мамі, дзвінки і справи.','Етап 2. Бачимо шлях пацієнта: візити за рік, супровід, звідки приходять.','Етап 3. Неробочий час: нічний автомат і екран лікаря ще не намальовані. Зараз тут те саме, що в етапі 2.','Етап 4. За потреби: каса, оплати, таблиці. Це бачення на майбутнє, обсяг клініка не визначила.'];
+const ALLV=[['kalendar',()=>'Записи, дзвінки і справи','Календар',1],['patsienty',()=>EP<2?'Пошук дитини':'Пошук і річна оплата','Пацієнти',1],['analityka',()=>EP<4?'Звідки пацієнти':'Каса і реклама','Аналітика',2],['tablytsi',()=>'Ваші Google-таблиці','Таблиці',4]],VIEWS=()=>ALLV.filter(v=>v[3]<=EP);
+const QS={2:'Яким каналом шлете повідомлення (SMS, Viber, Telegram) і з якого номера?',3:'Який тариф Ringostat і на які канали налаштовано колтрекінг?',4:'Чи ввімкнена інтеграція Ringostat і Doctor Eleks?',5:'Адміністратори записують і в Google Календар, і в Doctor Eleks? Що головне?',6:'Як у календарі лікаря позначають супровід і безкоштовний візит?',8:'Що роблять з екстреним дзвінком уночі? Чого автомат не має робити ніколи?',9:'Чи готові виділити резервні години - у яких лікарів і відділень?',11:'Як часто бувають виїзні прийоми і як їх записують?',12:'Що в листах очікування: хто туди потрапляє, хто їх обдзвонює?',13:'Що роблять вкладки "Нагадування" і "Завдання адміністратора" в таблиці оплат?'};
+const ask=(...n)=>n.map(i=>`<p class="q"><b>Питання до клініки П${i}.</b> ${QS[i]}</p>`).join(''),fr=(...n)=>n.map(x=>`<span class="frt">${x}</span>`).join('');
 // лікарі вигадані; спеціальності й ціни консультацій - із сайту клініки, 22.12.2026; розподіл лікарів по відділеннях - припущення
 const DR=[['Педіатр 1','педіатриня, засновниця','Педіатр'],['Педіатр 2','педіатриня','Педіатр'],['Педіатр 3','педіатриня','Педіатр'],['Педіатр 4','педіатриня, неонатологиня','Педіатр'],['Педіатр 5','педіатриня','Педіатр'],['Педіатр 6','педіатриня, грудне вигодовування','Педіатр','Шептицький'],['Педіатр 7','педіатриня, грудне вигодовування','Педіатр'],['Педіатр 8','педіатриня','Педіатр'],
  ['Дерматолог 1','дерматологиня, педіатриня, сон','Дерматолог'],['Алерголог 1','алергологиня, педіатриня, грудне вигодовування','Алерголог'],['Невролог 1','неврологиня','Невролог'],['Ортопед 1','ортопед-травматолог','Ортопед'],['Лікар УЗД 1','лікарка УЗД','УЗД'],['Лікар УЗД 2','лікарка УЗД, дієтолог','УЗД'],['Лікар ЕХО 1','УЗД серця, кардіохірург','ЕХО'],['Психолог 1','психологиня','Психолог'],['ЛОР-лікар','імені на сайті немає','ЛОР-лікар','Винники'],['Виїзний прийом','педіатр додому','Виїзний прийом']]
@@ -327,17 +344,17 @@ const prow=o=>({id:'p'+ ++S.pid,at:T(S.min),q:1,ds:0,adm:'Адміністрат
 const cost=v=>v.items.reduce((a,i)=>a+(PRICE[i]===PRICE[doc(v)]&&bySup(v)?0:PRICE[i][1]),0);
 const kidVisit=k=>S.visits.find(v=>v.k===k&&!isFree(v)),kidCall=k=>S.calls.find(c=>c.k===k&&c.s!=='done');
 const STT={yes:'записано',wait:'записано',sent:'записано'};
-const mark=v=>v.st==='busy'?'зайнято':isFree(v)?'вільно':v.st==='ns'?'не прийшли':v.pay?(v.pay.sum?'оплачено '+uah(v.pay.sum):'візит за супроводом'):ended(v)?'прийняти оплату':begun(v)?'на прийомі':STT[v.st];
+const mark=v=>v.st==='busy'?'зайнято':isFree(v)?'вільно':v.st==='ns'?'не прийшли':v.pay&&EP<4?'візит відбувся':v.pay?(v.pay.sum?'оплачено '+uah(v.pay.sum):'візит за супроводом'):ended(v)?(EP<4?'візит закінчився':'прийняти оплату'):begun(v)?'на прийомі':STT[v.st];
 
 const tasks=()=>{
  const o=[];
  S.visits.forEach(v=>{
   if(v.day)return;
-  if(!isFree(v)&&ended(v)&&!v.pay&&v.st!=='ns')o.push({p:1,f:'pay',k:v.k,v:v.id,t:'Прийняти оплату',x:`Візит о ${v.t} закінчився`,e:'зараз'});
+  if(EP>3&&!isFree(v)&&ended(v)&&!v.pay&&v.st!=='ns')o.push({p:1,f:'pay',k:v.k,v:v.id,t:'Прийняти оплату',x:`Візит о ${v.t} закінчився`,e:'зараз'});
   if(v.st==='no'&&S.wait.some(w=>w.d===doc(v)))o.push({p:3,f:'wait',v:v.id,t:'Віддати вільний час',x:`${dfull(v)}, ${v.t}. У листі очікування: ${S.wait.filter(w=>w.d===doc(v)).length}`,e:'до '+v.t});
  });
  S.calls.filter(c=>c.s!=='done').forEach(c=>o.push({p:4,f:'call',k:c.k,c:c.id,t:c.s==='talk'?'Обрати час':'Передзвонити',x:c.x,e:c.s==='talk'?'взяли слухавку':c.tries?'не взяли слухавку':S.kids[c.k].src}));
- S.dogs.forEach(d=>{const p=d.parts.find(p=>!p.pd&&p.d<=TODAY);if(p)o.push({p:6,f:'sup',k:d.k,t:'Внесок за супровід',x:`${uah(p.sum)}, ${p.d===TODAY?'сьогодні':'з '+fd(p.d)}`,e:'до вечора'})});
+ if(EP>3)S.dogs.forEach(d=>{const p=d.parts.find(p=>!p.pd&&p.d<=TODAY);if(p)o.push({p:6,f:'sup',k:d.k,t:'Внесок за супровід',x:`${uah(p.sum)}, ${p.d===TODAY?'сьогодні':'з '+fd(p.d)}`,e:'до вечора'})});
  return o.sort((a,b)=>a.p-b.p);
 };
 const same=(a,b)=>a&&b&&a.f===b.f&&a.k===b.k&&a.v===b.v&&a.c===b.c;
@@ -348,6 +365,7 @@ const SRC=['Instagram','Facebook','Сайт','Контекстна реклам�
 const slotOf=()=>{const v=S.sel&&S.sel.v&&visit(S.sel.v);return v&&isFree(v)&&!begun(v)?v:null};
 const nextOf=k=>S.visits.filter(v=>v.k===k&&!isFree(v)&&!begun(v)).sort((a,b)=>a.day-b.day||M(a.t)-M(b.t))[0];
 const annual=k=>{
+ if(EP<2)return '';
  const g=dogOf(k),z=g?g.parts.filter(p=>p.pd).reduce((a,p)=>a+p.sum,0):0,nx=g&&g.parts.find(p=>!p.pd);
  const [c,x]=!g?['none','Річної оплати немає']:nx?['half',`Річна оплата: частково, ${z.toLocaleString('uk-UA')} з ${uah(g.price)}. Внесок ${nx.d===TODAY?'сьогодні':(nx.d<TODAY?'з ':'до ')+fd(nx.d)}`]:['ok',`Річна оплата: є, до ${fd(g.en)}`];
  return `<span class="an ${c}">${x}</span>`;
@@ -371,20 +389,21 @@ const B={
   <label for="fn">Ім'я дитини</label><input id="fn" data-f="n" autocomplete="off" value="${esc(f.n)}"><ul id="fm" class="fmm" aria-live="polite">${matches()}</ul>
   <div class="fr"><div><label for="fa">Вік</label><select id="fa" data-f="a"><option value="">Оберіть</option>${[...Array(18).keys()].map(i=>`<option value="${i}"${f.a===String(i)?' selected':''}>${i?pl(i,'рік','роки','років'):'до року'}</option>`).join('')}</select></div>
   <div><label for="fp">Телефон мами</label><input id="fp" data-f="ph" type="tel" inputmode="tel" autocomplete="off" value="${esc(f.ph)}"></div></div>
-  <label for="fs">Звідки дізналися про клініку</label><select id="fs" data-f="src"><option value="">Оберіть</option>${SRC.map(x=>`<option${f.src===x?' selected':''}>${x}</option>`).join('')}</select>
+  <label for="fs">Звідки дізналися про клініку${fr('FR-4.1')}</label><select id="fs" data-f="src"><option value="">Оберіть</option>${SRC.map(x=>`<option${f.src===x?' selected':''}>${x}</option>`).join('')}</select>
   <p class="err" id="fe" role="alert">${S.err}</p>${btn('addnew',v?v.id:'',v?`Записати на ${v.t}`:here?'Додати дитину':'Далі: обрати час')} ${here?'':btn('nwback','','Шукати в базі','line')}</div></section>`;
  },
  msg(v){
   const d=dy(v.day),s=v.st==='sent',eve=v.day>1?'напередодні':'сьогодні';
-  return `<section class="msg" id="b-msg"><h4>SMS мамі</h4><div class="bub">${s?'Вас записано':'Нагадуємо про візит'}. ${who(v.k)}<br><b>${d.n}, ${v.t}</b><br>${dfull(v)}${v.col===17?'':', '+clv(v)}<br>Якщо не зможете прийти, зателефонуйте нам.</div>
-  <p class="sm mut">${s?'Надіслано одразу після запису.'+(v.day?` Нагадування піде ${eve} о 18:00.`:''):v.st==='wait'?`Піде само ${eve} о 18:00.`:'Надіслано вчора о 18:00.'} Це звичайна SMS, відповісти в ній не можна.</p>${begun(v)?'':`<div class="row" style="margin-top:10px">${btn('no',v.id,'Мама зателефонувала: не прийдуть','line')}</div>`}</section>`;
+  return `<section class="msg" id="b-msg"><h4>SMS мамі${fr(s?'FR-1.1':'FR-1.2')}</h4><div class="bub">${s?'Вас записано':'Нагадуємо про візит'}. ${who(v.k)}<br><b>${d.n}, ${v.t}</b><br>${dfull(v)}${v.col===17?'':', '+clv(v)}<br>Якщо не зможете прийти, зателефонуйте нам.</div>
+  <p class="sm mut">${s?'Надіслано одразу після запису.'+(v.day?` Нагадування піде ${eve} о 18:00.`:''):v.st==='wait'?`Піде само ${eve} о 18:00.`:'Надіслано вчора о 18:00.'} Це звичайна SMS, відповісти в ній не можна.</p>${begun(v)?'':`<div class="row" style="margin-top:10px">${btn('no',v.id,'Мама зателефонувала: не прийдуть','line')}</div>`}${ask(...(v.col===17?[2,11]:[2]))}</section>`;
  },
  pay(v){
+  if(EP<4&&v.st!=='ns')return !begun(v)?'':(v.pay?'':`<section id="b-pay"><h4>Неявка${fr('Біль Б2')}</h4><div class="row">${btn('ns',v.id,'Не прийшли','line')}</div></section>`)+(v.pay||ended(v)?B.next(v.k):'');
   if(v.st==='ns')return `<section id="b-pay"><h4>Візит</h4><p class="big">Не прийшли</p><p class="sm mut" id="b-price">У візити не рахується. Передзвонити й перезаписати: справа вже в списку.</p></section>`;
-  if(v.pay)return `<section id="b-pay"><h4>Оплата</h4><p class="big">${v.pay.sum?uah(v.pay.sum)+', '+v.pay.how.toLowerCase():'0 грн, візит за супроводом'}</p><p class="sm mut" id="b-price">${esc(v.items.map(i=>PRICE[i][0]).join(', '))}. Записано о ${v.pay.at}${v.pay.sum?'. Рядок уже в таблиці "Швидка оплата"':''}.</p></section>${B.next(v.k)}`;
-  if(!begun(v))return `<section id="b-pay"><h4>Оплата</h4><p class="mut" id="b-price">Після візиту: ${bySup(v)?'за супроводом, 0 грн':uah(cost(v))}. Ціна з прайсу.</p></section>`;
+  if(v.pay)return `<section id="b-pay"><h4>Оплата${fr('Немає в ТЗ','Обмеження 3')}</h4><p class="big">${v.pay.sum?uah(v.pay.sum)+', '+v.pay.how.toLowerCase():'0 грн, візит за супроводом'}</p><p class="sm mut" id="b-price">${esc(v.items.map(i=>PRICE[i][0]).join(', '))}. Записано о ${v.pay.at}${v.pay.sum?'. Рядок уже в таблиці "Швидка оплата"':''}.</p></section>${B.next(v.k)}`;
+  if(!begun(v))return `<section id="b-pay"><h4>Оплата${fr('Немає в ТЗ','Обмеження 3')}</h4><p class="mut" id="b-price">Після візиту: ${bySup(v)?'за супроводом, 0 грн':uah(cost(v))}. Ціна з прайсу.</p></section>`;
   const c=cost(v);
-  return `<section id="b-pay"><h4>Оплата</h4><div class="pr" id="b-price">${[doc(v),'blood','vac','doc',...myPrice()].map(i=>btn('item',v.id+'_'+i.replace(/\s/g,'-'),`<span>${esc(PRICE[i][0])}</span><span>${i===doc(v)&&bySup(v)?'супровід':uah(PRICE[i][1])}</span>`,'',` aria-pressed="${v.items.includes(i)}" data-s="${i}" data-v="${v.id}"`)).join('')}</div>
+  return `<section id="b-pay"><h4>Оплата${fr('Немає в ТЗ','Обмеження 3')}</h4><div class="pr" id="b-price">${[doc(v),'blood','vac','doc',...myPrice()].map(i=>btn('item',v.id+'_'+i.replace(/\s/g,'-'),`<span>${esc(PRICE[i][0])}</span><span>${i===doc(v)&&bySup(v)?'супровід':uah(PRICE[i][1])}</span>`,'',` aria-pressed="${v.items.includes(i)}" data-s="${i}" data-v="${v.id}"`)).join('')}</div>
   <div class="sum"><span>До сплати</span><b>${uah(c)}</b></div><div class="row">${c?HOW.map((h,j)=>btn('how',v.id+'_'+j,h,j?'line':'',` data-v="${v.id}" data-h="${h}"`)).join(''):btn('free',v.id,'Відмітити візит')}${btn('ns',v.id,'Не прийшли','line')}</div></section>`;
  },
  sup(k){
@@ -402,14 +421,14 @@ const B={
   const vs=inDog(k,g),all=inDog(k),n=vs.length,z=vs.filter(x=>!x[2]).length,sum=d.h.filter(x=>!g||x[0]>=mi(g.st)).reduce((a,x)=>a+x[2],0);
   const due=g&&g.parts.find(p=>!p.pd&&p.d<=TODAY),next=g&&g.parts.find(p=>!p.pd&&p.d>TODAY),paid=g?g.parts.filter(p=>p.pd).reduce((a,p)=>a+p.sum,0):0;
   const yr=`<div class="yr" role="img" aria-label="Візити за місяцями">${MONS.map((m,i)=>`<div${g&&i<mi(g.st)?' class="off"':''}>${(g?vs:all).filter(x=>x[0]===i).map(x=>`<i${x[2]?'':' class="s"'}></i>`).join('')}</div>`).join('')}${MONS.filter((m,i)=>i%2).map(m=>`<span>${m}</span>`).join('')}</div>`;
-  return `<section id="b-sup"><h4>${g?'Супровід '+g.id:'За рік'}</h4>${g?`<p class="sm mut">${fd(g.st)} - ${fd(g.en)}, ${g.pk.toLowerCase()}, ${g.cl}${g.st>TODAY?'. Почнеться '+fd(g.st):''}</p>`:''}
+  return `<section id="b-sup"><h4>${g?'Супровід '+g.id:'За рік'}${fr('FR-4.3','FR-4.4')}</h4>${g?`<p class="sm mut">${fd(g.st)} - ${fd(g.en)}, ${g.pk.toLowerCase()}, ${g.cl}${g.st>TODAY?'. Почнеться '+fd(g.st):''}</p>`:''}
   ${n?`<p class="big">${pl(n,'візит','візити','візитів')} ${g?'за договором':'за рік'}</p>${yr}<p class="sm mut">${g?`Зелені - за супроводом: ${z}. Рожеві - платні: ${n-z}. Доплатили понад супровід: ${uah(sum)}.`:`Супроводу немає. Сплатили за рік: ${uah(sum)}.`}</p>`:`<p class="mut">${g?'За договором візитів ще не було.':'Ще не були в клініці.'}</p>`}
-  ${d.ns?`<p class="sm" style="margin-top:6px">Не прийшли: ${pl(d.ns,'раз','рази','разів')}.</p>`:''}<p class="sm mut" style="margin-top:6px">Візит рахується, коли його закрили оплатою або кнопкою "Відмітити візит".</p>
-  ${g?(due?`<p class="pt"><b>${g.parts.indexOf(due)+1}-й внесок, ${uah(due.sum)}, ${due.d===TODAY?'сьогодні':'з '+fd(due.d)}</b></p><div class="row" style="margin-top:8px">${HOW.map((h,j)=>btn('shw',k+'_'+j,h,j?'line':'',` data-k="${k}" data-h="${h}"`)).join('')}</div>`:`<p class="pt">Сплачено ${uah(paid)} з ${uah(g.price)}${next?`. Наступний внесок ${uah(next.sum)}: ${fd(next.d)}`:''}.</p>`):`<div class="row pt">${btn('supnew',k,'Оформити супровід','line')}</div>`}</section>`;
+  ${d.ns?`<p class="sm" style="margin-top:6px">Не прийшли: ${pl(d.ns,'раз','рази','разів')}.</p>`:''}${EP<4?'':'<p class="sm mut" style="margin-top:6px">Візит рахується, коли його закрили оплатою або кнопкою "Відмітити візит".</p>'}
+  ${EP<4?'':g?(due?`<p class="pt"><b>${g.parts.indexOf(due)+1}-й внесок, ${uah(due.sum)}, ${due.d===TODAY?'сьогодні':'з '+fd(due.d)}</b></p><div class="row" style="margin-top:8px">${HOW.map((h,j)=>btn('shw',k+'_'+j,h,j?'line':'',` data-k="${k}" data-h="${h}"`)).join('')}</div>`:`<p class="pt">Сплачено ${uah(paid)} з ${uah(g.price)}${next?`. Наступний внесок ${uah(next.sum)}: ${fd(next.d)}`:''}.</p>`):`<div class="row pt">${btn('supnew',k,'Оформити супровід','line')}</div>`}${g?ask(6):''}</section>`;
  },
- hist(k){const h=S.kids[k].h;return h.length?`<section><h4>Візити й оплати</h4><ul class="hs">${[...h].reverse().map(x=>`<li><span>${MONS[x[0]]}</span>${esc(x[1])}<b>${x[2]?uah(x[2]):'супровід'}</b></li>`).join('')}</ul></section>`:''},
+ hist(k){const h=S.kids[k].h;return h.length?`<section><h4>Візити й оплати${fr('FR-4.2','FR-4.4')}</h4><ul class="hs">${[...h].reverse().map(x=>`<li><span>${MONS[x[0]]}</span>${esc(x[1])}<b>${x[2]?uah(x[2]):'супровід'}</b></li>`).join('')}</ul></section>`:''},
  date:(id,n)=>`<label class="dt" for="${id}">Інша дата<input type="date" id="${id}" data-dt="1" min="${TODAY}" max="${ds(LAST)}" value="${n>1?ds(n):''}"></label>`,
- next:k=>`<section id="b-next"><h4>Записати на наступний візит</h4><div class="row">${AHEAD.map(a=>btn('nextv',k+'_'+a[0],a[1],'line',` data-k="${k}" data-m="${a[0]}"`)).join('')}</div></section>`,
+ next:k=>`<section id="b-next"><h4>Записати на наступний візит${fr('Обмеження 7')}</h4><div class="row">${AHEAD.map(a=>btn('nextv',k+'_'+a[0],a[1],'line',` data-k="${k}" data-m="${a[0]}"`)).join('')}</div></section>`,
  slots(k){
   const c=S.sd||0,w=S.wait.find(x=>x.k===k),n0=c?[c]:[0,1,2,3];
   const g=n0.map(d=>[d,vis(d).filter(v=>v.col===S.dr&&isFree(v)&&!begun(v)).sort((a,b)=>M(a.t)-M(b.t))]).filter(x=>x[1].length);
@@ -426,11 +445,11 @@ const B={
   return `<div class="chn" id="chain"><ol>${['Дзвінок','Час','Запис'].map((x,i)=>`<li class="${i<n?'dn':i===n?'on':''}"${i===n?' aria-current="step"':''}>${x}</li>`).join('')}</ol>${n?`${B.slots(c.k)}<div class="row pt">${S.v==='kalendar'?btn('book',c.k,'Обрати в календарі','line'):''}${btn('nobk',c.id,'Запис не потрібен','line')}</div>`:`<p class="big">${S.kids[c.k].ph}</p><p class="mut sm">Зателефонуйте мамі й відмітьте, що сталося.</p><div class="row">${btn('took',c.id,'Взяли слухавку')}${btn('miss',c.id,'Не взяли слухавку','rs')}</div>`}</div>`;
  },
  call(c){
-  return `<section id="b-call"><h4>${c.x}</h4><p class="mut" style="margin-bottom:10px">${S.kids[c.k].h.length?'Пацієнт клініки.':'Новий пацієнт, звідки: '+S.kids[c.k].src+'.'} ${B.st(c)}</p>${B.cb(c)}${B.chain(c)}</section>`;
+  return `<section id="b-call"><h4>${c.x}${fr(c.x.startsWith('Заявка')?'FR-2.5':'FR-2.2')}</h4><p class="mut" style="margin-bottom:10px">${S.kids[c.k].h.length?'Пацієнт клініки.':'Новий пацієнт, звідки: '+S.kids[c.k].src+'.'} ${B.st(c)}</p>${B.cb(c)}${B.chain(c)}</section>`;
  },
  wait(v){
   const l=S.wait.filter(w=>w.d===doc(v));
-  return `<section id="b-wait"><h4>Лист очікування: ${doc(v)}</h4>${l.length?`<ul>${l.map(w=>`<li class="it"><div><b>${who(w.k)}</b><p>${w.x}</p></div>${isFree(v)&&!begun(v)?btn('put',v.id+'_'+w.k,'Запропонувати','',` data-v="${v.id}" data-k="${w.k}"`):''}</li>`).join('')}</ul>`:'<p class="mut">Ніхто не чекає на цього лікаря.</p>'}</section>`;
+  return `<section id="b-wait"><h4>Лист очікування: ${doc(v)}${fr('П12')}</h4>${l.length?`<ul>${l.map(w=>`<li class="it"><div><b>${who(w.k)}</b><p>${w.x}</p></div>${isFree(v)&&!begun(v)?btn('put',v.id+'_'+w.k,'Запропонувати','',` data-v="${v.id}" data-k="${w.k}"`):''}</li>`).join('')}</ul>`:'<p class="mut">Ніхто не чекає на цього лікаря.</p>'}${ask(12)}</section>`;
  },
  who:(k,x)=>`<div><h3 tabindex="-1" id="ph">${who(k)}</h3><p class="mut sm">${x?x+'<br>':''}${S.kids[k].ph}. Звідки: ${S.kids[k].src}</p></div>`
 };
@@ -438,11 +457,11 @@ const B={
 const modal=(h,x)=>`<div class="bd"><div class="box pop mod" role="dialog" aria-modal="true" aria-labelledby="ph"><div class="modh"><h3 tabindex="-1" id="ph">${h}</h3>${btn('close','','Закрити','line')}</div>${x}</div></div>`;
 const card=(k,v)=>{
  const d=S.kids[k],c=kidCall(k),w=S.wait.find(x=>x.k===k);
- return `<div class="top"><div><h3 tabindex="-1" id="ph">${who(k)}</h3><p class="mut">${d.ph}. Звідки: ${d.src}</p>${annual(k)}</div>${c?'':btn('book',k,'Записати')}</div>
- <div class="two"><div class="box">${c?B.call(c):''}${w?`<section id="b-wait"><h4>Лист очікування</h4><p>${w.d}, ${w.x}</p></section>`:''}
+ return `<div class="top"><div><h3 tabindex="-1" id="ph">${who(k)}</h3><p class="mut">${d.ph}. Звідки: ${d.src}${fr('FR-4.1')}</p>${annual(k)}${EP<2?'':fr('FR-4.2')}</div>${c?'':btn('book',k,'Записати')}</div>
+ <div class="${EP<2?'one':'two'}"><div class="box">${c?B.call(c):''}${w?`<section id="b-wait"><h4>Лист очікування</h4><p>${w.d}, ${w.x}</p></section>`:''}
  <section id="b-visit"><h4>${v&&v!==kidVisit(k)?'Візит':'Найближчий візит'}</h4>${v?`<p class="big">${dy(v.day).s}, ${v.t}</p><p class="mut">${dfull(v)}, ${mark(v).replace('прийняти оплату','візит закінчився')}</p>${S.visits.filter(x=>x.k===k&&x!==v&&!isFree(x)).map(x=>`<p style="margin-top:8px"><b>${x.day<v.day?'Раніше':'Далі'}: ${dy(x.day).s}, ${x.t}</b><br><span class="mut sm">${dfull(x)}, ${clv(x)}</span></p>`).join('')}`:'<p class="mut">Немає запису.</p>'}</section>
  ${v?(begun(v)?B.pay(v)+B.msg(v):B.msg(v)+B.pay(v)):''}</div>
- <div class="box">${B.sup(k)}${B.hist(k)}</div></div>`;
+ ${EP<2?'':`<div class="box">${B.sup(k)}${B.hist(k)}</div>`}</div>`;
 };
 // справи без візиту в календарі: одні дані, три вигляди
 const todo={
@@ -452,18 +471,18 @@ const todo={
    wait:[...tk.filter(t=>t.f==='wait').map(row),...S.wait.map(w=>({k:w.k,x:w.d+', '+w.x,b:btn('book',w.k,'Обрати час','line')}))]};
  },
  n:l=>l.filter(t=>!t.dn).length,
- G:[['call','Передзвонити','b-todo','Усім передзвонили.'],['pay','Прийняти оплату','b-due','Усе сплачено.'],['wait','Лист очікування','b-wait','Ніхто не чекає.']],
+ get G(){return [['call','Передзвонити','b-todo','Усім передзвонили.',fr('FR-2.2','FR-2.5'),ask(3)],['pay','Прийняти оплату','b-due','Усе сплачено.',fr('Немає в ТЗ','Обмеження 3'),''],['wait','Лист очікування','b-wait','Ніхто не чекає.',fr('П12'),ask(12)]].filter(g=>EP>3||g[0]!=='pay')},
  li:(t,c)=>`<li class="${c}${t.dn?' dn':''}${t.ch?' act':''}"><div>${todo.name(t)}<p>${todo.text(t)}</p>${t.st||''}</div>${t.b}${t.ch||''}</li>`,
  name:t=>t.k?btn('kcard',t.k,who(t.k),'nm'):`<b>${t.x.split('. ')[0]}</b>`,
  text:t=>t.k?t.x:t.x.split('. ')[1],
  sw:()=>`<div class="tv" role="group" aria-label="Вигляд справ"><span>Вигляд справ</span>${[['pop','1. Список'],['scr','2. Екран'],['brd','3. Дошка']].map(x=>btn('tv',x[0],x[1],'line',` aria-pressed="${S.tv===x[0]}"`)).join('')}</div>`,
- pop(){const R=todo.rows();return todo.sw()+todo.G.map((g,i)=>`<section id="${g[2]}"><h4${i?'':' tabindex="-1" id="ph"'}>${g[1]}</h4><ul>${R[g[0]].map(t=>todo.li(t,'it')).join('')||`<li class="mut">${g[3]}</li>`}</ul></section>`).join('')},
+ pop(){const R=todo.rows();return todo.sw()+todo.G.map((g,i)=>`<section id="${g[2]}"><h4${i?'':' tabindex="-1" id="ph"'}>${g[1]}${g[4]}</h4><ul>${R[g[0]].map(t=>todo.li(t,'it')).join('')||`<li class="mut">${g[3]}</li>`}</ul>${g[5]}</section>`).join('')},
  page(){
   const R=todo.rows(),cur=S.sel.g||todo.G.map(g=>g[0]).find(g=>todo.n(R[g]))||'call',g=todo.G.find(x=>x[0]===cur);
   return `<h2 tabindex="-1" class="vh">Дзвінки і справи</h2><div class="tsk"><div class="tt">${btn('close','','<span aria-hidden="true">&lsaquo;</span> До календаря','line')}<h3 tabindex="-1" id="ph">Дзвінки і справи</h3>${todo.sw()}</div>
   ${S.tv==='scr'?`<div class="sg" role="group" aria-label="Групи справ">${todo.G.map(x=>btn('tg',x[0],`${x[1]} <span class="n">${todo.n(R[x[0]])}</span>`,'line',` aria-pressed="${x[0]===cur}"`)).join('')}</div>
-   <section id="${g[2]}" class="scr"><ul>${R[cur].map(t=>todo.li(t,'tr')).join('')||`<li class="mut">${g[3]}</li>`}</ul></section>`
-  :`<div class="brd">${todo.G.map(x=>`<section id="${x[2]}"><h4>${x[1]} <span>${todo.n(R[x[0]])}</span></h4><ul>${R[x[0]].map(t=>todo.li(t,'cd')).join('')||`<li class="mut no">${x[3]}</li>`}</ul></section>`).join('')}</div>`}</div>`;
+   <section id="${g[2]}" class="scr">${g[4]}<ul>${R[cur].map(t=>todo.li(t,'tr')).join('')||`<li class="mut">${g[3]}</li>`}</ul>${g[5]}</section>`
+  :`<div class="brd" style="--n:${todo.G.length}">${todo.G.map(x=>`<section id="${x[2]}"><h4>${x[1]} <span>${todo.n(R[x[0]])}</span></h4>${x[4]}<ul>${R[x[0]].map(t=>todo.li(t,'cd')).join('')||`<li class="mut no">${x[3]}</li>`}</ul>${x[5]}</section>`).join('')}</div>`}</div>`;
  }
 };
 const kn=k=>S.kids[k].n+', '+(S.kids[k].a?S.kids[k].a+' р.':'до року'),pnm=p=>p.k?S.kids[p.k].n:p.nm||'Без імені',left=g=>g.parts.filter(p=>!p.pd).reduce((a,p)=>a+p.sum,0);
@@ -543,8 +562,8 @@ kalendar(){
   const pos=`top:${(M(e.t)-540)*P+1}px;height:${e.len*P-3}px;--h:${DR[e.col].h}`;
   if(e.st==='busy')return `<div class="gev bz" style="${pos}">${e.t} зайнято</div>`;
   const f=isFree(e),past=begun(e);if(f&&past)return '';
-  const y=!f&&!b&&ended(e)&&!e.pay&&e.st!=='ns',on=!!v&&v.id===e.id;
-  return `<button class="gev${f?(b?' go':e.st==='no'?' no':' fr'):e.pay||e.st==='ns'?' dn':y?' yy':''}" id="${e.id}" data-a="${f&&b?'put':'pick'}" data-i="${e.id}"${b?` data-k="${b}"`:''} aria-pressed="${on}"${f?` aria-label="${e.t}, вільно, ${DR[e.col].n}"`:''} style="${pos}">${f?`<b>${b?'':'+ '}${e.t}</b>${b?'':e.st==='no'?' звільнився':''}`:`<b>${S.kids[e.k].n}, ${S.kids[e.k].a?S.kids[e.k].a+' р.':'до року'}</b><span>${e.t}, ${mark(e)}</span>`}</button>`;
+  const y=EP>3&&!f&&!b&&ended(e)&&!e.pay&&e.st!=='ns',on=!!v&&v.id===e.id;
+  return `<button class="gev${f?(b?' go':e.st==='no'?' no':' fr'):e.pay||e.st==='ns'||EP<4&&ended(e)?' dn':y?' yy':''}" id="${e.id}" data-a="${f&&b?'put':'pick'}" data-i="${e.id}"${b?` data-k="${b}"`:''} aria-pressed="${on}"${f?` aria-label="${e.t}, вільно, ${DR[e.col].n}"`:''} style="${pos}">${f?`<b>${b?'':'+ '}${e.t}</b>${b?'':e.st==='no'?' звільнився':''}`:`<b>${S.kids[e.k].n}, ${S.kids[e.k].a?S.kids[e.k].a+' р.':'до року'}</b><span>${e.t}, ${mark(e)}</span>`}</button>`;
  };
  const now=n=>n?'':`<div class="nowl" style="top:${(S.min-540)*P}px"></div>`;
  const grid=(cols,min)=>`<div class="gcal" id="cal" tabindex="0" role="region" aria-label="Календар"><div class="gin" style="min-width:${52+cols.length*min}px;grid-template-columns:52px repeat(${cols.length},minmax(0,1fr))"><div class="gh gt0"></div>${cols.map(c=>`<div class="gh"${c.id?` id="${c.id}"`:''}>${c.h}</div>`).join('')}<div class="gtm" style="height:${540*P}px">${H.map(h=>`<span style="top:${(h-9)*60*P}px">${h}:00</span>`).join('')}</div>${cols.map(c=>`<div class="gco" style="height:${540*P}px">${c.b}</div>`).join('')}</div></div>`;
@@ -569,7 +588,7 @@ kalendar(){
  const f=S.open&&S.sel&&S.sel.f;
  const pop=(x,c='')=>`<div class="box pop${c}">${btn('close','','Закрити','line back')}${x}</div>`,free=S.open&&f==='pay'&&v&&isFree(v);
  return `<h2 tabindex="-1" class="vh">Календар</h2>
- <div class="split kal"><div class="l"><aside>${b?'':btn('addopen','','<span aria-hidden="true">+</span> Записати дитину')}${btn('side','',`Дзвінки і справи<span class="cnt">${todo.n(Object.values(todo.rows()).flat())}</span>`,'',` aria-expanded="${f==='side'}"`)}${f==='side'?pop(todo.pop()):f==='add'?modal(S.nw?'Нова дитина':'Кого записати',B.add()):''}${mini}</aside><div class="gm">
+ <div class="split kal"><div class="l"><aside>${b?'':btn('addopen','','<span aria-hidden="true">+</span> Записати дитину')+fr('Обмеження 7','П5')}${btn('side','',`Дзвінки і справи<span class="cnt">${todo.n(Object.values(todo.rows()).flat())}</span>`,'',` aria-expanded="${f==='side'}"`)}${fr('FR-2.1','FR-2.2','FR-2.5')}${f==='side'?pop(todo.pop()):f==='add'?modal(S.nw?'Нова дитина':'Кого записати',B.add()):''}${mini}</aside><div class="qs">${ask(5)}<p class="q"><b>Уточнити в клініки.</b> У якому відділенні працює який лікар. Зараз це припущення.</p></div><div class="gm">
  ${b?`<div class="bk"><p>Записуємо: ${esc(who(b))}. Оберіть дату, лікаря і зелений час.</p>${annual(b)}${btn('unbook','','Скасувати запис')}</div>`:''}
  <div class="gb">${btn('day',0,'Сьогодні','line',` aria-pressed="${S.day===0}"`)}<div class="ar">${btn('step',-1,'&lsaquo;','line',` aria-label="Назад"${S.day?'':' disabled'}`)}${btn('step',1,'&rsaquo;','line',` aria-label="Вперед"${S.day>=LAST?' disabled':''}`)}</div><h3 aria-live="polite">${title}</h3>
  <div class="vw" role="group" aria-label="Вигляд">${[['day','День'],['week','Тиждень'],['month','Місяць']].map(x=>btn('vw',x[0],x[1],'line',` aria-pressed="${vw===x[0]}"`)).join('')}</div></div>
@@ -577,22 +596,22 @@ kalendar(){
 },
 patsienty(){
  if(S.open&&S.sel&&S.sel.k)return `<h2 tabindex="-1" class="vh">Картка дитини</h2>${btn('close','','<span aria-hidden="true">&lsaquo;</span> До пацієнтів','line bk0')}${card(S.sel.k,kidVisit(S.sel.k))}`;
- return `<div class="head"><h2 tabindex="-1">Пацієнти</h2><p>Знайдіть дитину і одразу запишіть. Вводити дані вдруге не треба.</p></div>
+ return `<div class="head"><h2 tabindex="-1">Пацієнти${fr('FR-4.7')}</h2><p>Знайдіть дитину і одразу запишіть. Вводити дані вдруге не треба.</p></div>
  <div class="ptop"><div class="find"><label for="q">Знайти дитину</label><input id="q" type="search" autocomplete="off" placeholder="Ім'я або телефон мами"></div>${btn('addp','','<span aria-hidden="true">+</span> Нова дитина','line')}</div>${S.open&&S.sel&&S.sel.f==='add'?modal('Нова дитина',B.add()):''}
- <div class="gs" role="group" aria-label="Річна оплата">${[['all','Усі'],['yes','З річною оплатою'],['no','Без річної оплати']].map(x=>btn('pf',x[0],`${x[1]} <span>${Object.keys(S.kids).filter(k=>x[0]==='all'||!!dogOf(k)===(x[0]==='yes')).length}</span>`,'line',` aria-pressed="${S.pf===x[0]}"`)).join('')}</div>
- <div class="plh" aria-hidden="true"><span>Дитина</span><span>Телефон мами</span><span>Річна оплата</span><span>Найближчий візит</span></div><ul class="pl" id="kids"></ul><p class="vh" id="kn" role="status"></p>`;
+ ${EP<2?'':`<div class="gs" role="group" aria-label="Річна оплата">${[['all','Усі'],['yes','З річною оплатою'],['no','Без річної оплати']].map(x=>btn('pf',x[0],`${x[1]} <span>${Object.keys(S.kids).filter(k=>x[0]==='all'||!!dogOf(k)===(x[0]==='yes')).length}</span>`,'line',` aria-pressed="${S.pf===x[0]}"`)).join('')}${fr('FR-4.2')}</div>`}
+ <div class="plh${EP<2?' nop':''}" aria-hidden="true"><span>Дитина</span><span>Телефон мами</span>${EP<2?'':'<span>Річна оплата</span>'}<span>Найближчий візит</span></div><ul class="pl${EP<2?' nop':''}" id="kids"></ul><p class="vh" id="kn" role="status"></p>`;
 },
 analityka(){
  const R=[['Instagram',38,27,21,4,64],['Рекомендації',24,20,18,5,71],['Сайт',31,20,15,2,48],['Контекстна реклама',52,23,14,1,39],['Facebook',12,6,4,0,13],['Невідомо',9,4,3,0,8]];
  const max=52,P=S.pays,sum=P.reduce((a,c)=>a+c.sum,0),tv=S.visits.filter(v=>!v.day&&!isFree(v)),came=tv.filter(v=>v.pay).length,ns=tv.filter(v=>v.st==='ns').length,open=tv.filter(v=>ended(v)&&!v.pay&&v.st!=='ns').length;
  return `<div class="head"><h2 tabindex="-1">Аналітика</h2></div>
- <section class="kasa" id="kasa"><div><h4>Каса сьогодні, усі клініки</h4><p class="n">${uah(sum)}</p><p class="mut sm">${HOW.map(h=>`${h.toLowerCase()} ${uah(P.filter(c=>c.how===h).reduce((a,c)=>a+c.sum,0))}`).join(', ')}</p>
+ ${EP<4?'':`<section class="kasa" id="kasa"><div><h4>Каса сьогодні, усі клініки${fr('Немає в ТЗ','Обмеження 3')}</h4><p class="n">${uah(sum)}</p><p class="mut sm">${HOW.map(h=>`${h.toLowerCase()} ${uah(P.filter(c=>c.how===h).reduce((a,c)=>a+c.sum,0))}`).join(', ')}</p>
  <h4 style="margin-top:18px">Візити сьогодні</h4><p class="sm">Закрито: ${came}. Не прийшли: ${ns}. Закінчились, але не закриті: ${open}. Ще попереду: ${tv.length-came-ns-open}.</p><p class="sm mut">Візит рахується, коли адміністратор закрив його оплатою або кнопкою "Відмітити візит".</p></div>
- <div><ul class="hs">${P.map(c=>`<li><span>${c.at}</span>${esc(pnm(c))}: ${esc(c.it.toLowerCase())}, ${c.cl}<b>${uah(c.sum)}</b></li>`).join('')}</ul><div class="row" style="margin-top:12px">${btn('demo','','Прийняти оплату в календарі','line')}${btn('sheet','day','Підсумки за день','line')}</div></div></section>
- <h3 style="margin-bottom:12px">Грудень: Instagram дав більше нових пацієнтів, ніж контекстна реклама</h3>
+ <div><ul class="hs">${P.map(c=>`<li><span>${c.at}</span>${esc(pnm(c))}: ${esc(c.it.toLowerCase())}, ${c.cl}<b>${uah(c.sum)}</b></li>`).join('')}</ul><div class="row" style="margin-top:12px">${btn('demo','','Прийняти оплату в календарі','line')}${btn('sheet','day','Підсумки за день','line')}</div></div></section>`}
+ <h3 style="margin-bottom:12px">Грудень: Instagram дав більше нових пацієнтів, ніж контекстна реклама${fr('FR-4.5')}</h3><p class="q" style="margin:0 0 16px"><b>Прототип.</b> Числа за грудень поки вписані як приклад. Далі порахуємо їх із записів.</p>
  <div>${R.map(r=>`<section class="ch"><h4>${r[0]}</h4><div class="b"><div><i style="width:${r[1]/max*62}%"></i>${pl(r[1],'звернення','звернення','звернень')}</div><div class="new"><i style="width:${r[3]/max*62}%"></i>${pl(r[3],'новий пацієнт','нові пацієнти','нових пацієнтів')}</div></div><p>${pl(r[2],'запис','записи','записів')}, ${r[4]?pl(r[4],'супровід','супроводи','супроводів'):'без супроводів'}<br>${r[5]} тис. грн оплат</p></section>`).join('')}</div>
- <section class="src" id="b-src"><h3>Звідки система знає, що пацієнт з Instagram</h3>
- <div class="three"><div><h4>Подзвонили</h4><p>У кожного каналу свій номер у Ringostat: один в Instagram, другий на сайті, третій у Google-рекламі. На який номер подзвонили, те джерело і записується. Адміністратор нічого не обирає.</p></div>
+ <section class="src" id="b-src"><h3>Звідки система знає, що пацієнт з Instagram${fr('FR-4.1')}</h3>
+ <div class="three"><div><h4>Подзвонили</h4><p>Це колтрекінг: окремий номер телефону на кожен канал реклами. На який номер подзвонили, те джерело і записується. Адміністратор нічого не обирає.</p>${ask(3)}</div>
  <div><h4>Залишили заявку</h4><p>Посилання з реклами чи з Instagram має мітку. Заявка з сайту приходить разом з нею, і джерело ставиться саме.</p></div>
  <div><h4>Усе інше</h4><p>Прийшли самі, написали в Direct, порадили знайомі. Тоді адміністратор один раз обирає "Звідки дізналися", коли додає нову дитину. Тим, хто вже є в базі, питання не ставлять.</p></div></div>
  <h4>Що рахується в рядку Instagram</h4>
@@ -616,9 +635,9 @@ tablytsi(){
  const kids=id==='wait'&&S.ed?Object.keys(S.kids).filter(k=>!S.wait.some(w=>w.k===k)).sort((a,b)=>S.kids[a].n.localeCompare(S.kids[b].n,'uk')):[];
  const bar=!c?(AUTO[id]?`<p class="sm mut" style="margin-bottom:14px">${AUTO[id]} Вручну не змінюється.</p><div class="row shb">${btn('copy','','Створити копію','line')}</div>`:''):`<div class="row shb">${S.ed?btn('edit','','Готово'):btn('edit','','Редагувати','line')+btn('copy','','Створити копію','line')}${S.ed?`${c.X.add?btn('addr','','+ Рядок','line'):''}${id==='wait'?`<select id="wadd" class="sdr" style="width:auto;min-height:44px" aria-label="Додати дитину в лист очікування"><option value="">+ Додати дитину</option>${kids.map(k=>`<option value="${k}">${esc(who(k))}, ${esc(S.kids[k].ph)}</option>`).join('')}</select>`:''}${btn('addc','','+ Колонка','line')}${own?btn('delt','','Видалити таблицю','line'):''}`:''}</div>${S.ed&&c.X.note?`<p class="sm mut" style="margin-bottom:14px">${c.X.note}</p>`:''}`;
  const f=S.nt,form=f?modal(f.src?'Копія таблиці':'Нова таблиця',`<div class="fm"><label for="ntn">Назва</label><input id="ntn" data-nt="n" autocomplete="off" value="${esc(f.n)}">${f.src?`<p class="lab" id="ntl">Що скопіювати</p><div class="row" role="group" aria-labelledby="ntl">${btn('ntf',1,'З даними','line',` aria-pressed="${f.full}"`)}${btn('ntf',0,'Лише колонки','line',` aria-pressed="${!f.full}"`)}</div>`:`<label for="ntc">Колонки, через кому</label><input id="ntc" data-nt="c" autocomplete="off" placeholder="Дата, Дитина, Коментар" value="${esc(f.c)}">`}<p class="err" role="alert">${f.err}</p>${btn('ntok','',f.src?'Створити копію':'Створити')}</div>`):'';
- return `<div class="head thd"><h2 tabindex="-1">Таблиці</h2>${btn('ntopen','','<span aria-hidden="true">+</span> Створити таблицю')}</div>${form}
+ return `<div class="head thd"><h2 tabindex="-1">Таблиці${fr('Немає в ТЗ','Обмеження 3')}</h2>${btn('ntopen','','<span aria-hidden="true">+</span> Створити таблицю')}</div>${form}
  <div class="tbl"><nav class="files" aria-label="Файли і вкладки">${S.own.length?`<p>Мої таблиці</p>${S.own.map(t=>btn('sh',t.id,esc(t.n),'',` aria-pressed="${t.id===id}"`)).join('')}`:''}<p>Оплати</p>${SH.slice(0,7).map(x=>btn('sh',x[0],x[2],'',` aria-pressed="${x[0]===id}"`)).join('')}<p>Інші файли</p>${SH.slice(7).map(x=>btn('sh',x[0],`${x[1]}${x[2]?`<small>${x[2]}</small>`:''}`,'',` aria-pressed="${x[0]===id}"`)).join('')}</nav>
- <section id="sheet"><p class="sm mut">${own?'Мої таблиці':g[1]}</p>${own&&S.ed?`<input class="tname" id="tname" aria-label="Назва таблиці" autocomplete="off" value="${esc(own.n)}">`:`<h3>${own?esc(own.n):g[1]==='Оплати'?g[2]:g[1]}</h3>`}${bar}${['day','pay','nsup','sup','remp','wait'].includes(id)?filt:''}${c?sheet():W[id]()}${id==='sklad'?'':fmenu()}</section></div>`;
+ <section id="sheet"><p class="sm mut">${own?'Мої таблиці':g[1]}</p>${own&&S.ed?`<input class="tname" id="tname" aria-label="Назва таблиці" autocomplete="off" value="${esc(own.n)}">`:`<h3>${own?esc(own.n):g[1]==='Оплати'?g[2]:g[1]}</h3>`}${bar}${['day','pay','nsup','sup','remp','wait'].includes(id)?filt:''}${c?sheet():W[id]()}${id==='sklad'?'':fmenu()}${id==='remp'||id==='todo'?ask(13):id==='wait'?ask(12):''}</section></div>`;
 }};
 
 const TABS=[['pay','Швидка оплата'],['day','Підсумки за день'],['nsup','Швидкий супровід'],['remp','Нагадування оплат'],['todo','Завдання адміністратора'],['wait','Лист очікування'],['price','Прайс'],['cal','Google Календар'],['eleks','Doctor Eleks']];
@@ -641,15 +660,17 @@ const GO={ // що відкрити і що обвести
 const kidsList=()=>{
  const l=search(S.q).filter(k=>S.pf==='all'||!!dogOf(k)===(S.pf==='yes'));
  $('kn').textContent='Знайдено: '+l.length;
- $('kids').innerHTML=l.map(k=>{const v=nextOf(k);return `<li>${btn('pcard',k,esc(who(k)),'nm')}<span>${esc(S.kids[k].ph)}</span><span>${annual(k)}</span><span${v?'':' class="mut"'}>${v?dy(v.day).s+', '+v.t:'Немає запису'}</span>${btn('book',k,'Записати','',` aria-label="Записати: ${esc(who(k))}"`)}</li>`}).join('')||`<li class="mut">Нікого не знайшли. Перевірте ім'я або телефон, чи додайте нову дитину.</li>`;
+ $('kids').innerHTML=l.map(k=>{const v=nextOf(k);return `<li>${btn('pcard',k,esc(who(k)),'nm')}<span>${esc(S.kids[k].ph)}</span>${EP<2?'':`<span>${annual(k)}</span>`}<span${v?'':' class="mut"'}>${v?dy(v.day).s+', '+v.t:'Немає запису'}</span>${btn('book',k,'Записати','',` aria-label="Записати: ${esc(who(k))}"`)}</li>`}).join('')||`<li class="mut">Нікого не знайшли. Перевірте ім'я або телефон, чи додайте нову дитину.</li>`;
 };
 const ICO='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zM2 6.5h12M7 2v12M2 10.3h12"/></svg>';
 const chrome=()=>{
- const i=VIEWS.findIndex(v=>v[0]===S.v);
- if(!$('slide'))$('ruler').innerHTML='<div class="slide" id="slide"></div>'+VIEWS.map(v=>`<a href="#${v[0]}" id="nav-${v[0]}"><small>${v[1]}</small><b>${v[2]}</b></a>`).join('');
- VIEWS.forEach(v=>v[0]===S.v?$('nav-'+v[0]).setAttribute('aria-current','page'):$('nav-'+v[0]).removeAttribute('aria-current'));
+ const V=VIEWS(),i=V.findIndex(v=>v[0]===S.v),R=$('ruler');
+ if(!$('ep-1'))$('pxb').innerHTML=`<span>Етап</span>${EPS.map((x,j)=>btn('ep',j+1,j+1,'',` aria-label="Етап ${j+1}" title="${x}"`)).join('')}${btn('tz','','Пункти ТЗ')}`;
+ EPS.forEach((x,j)=>$('ep-'+(j+1)).setAttribute('aria-pressed',EP===j+1));$('tz-').setAttribute('aria-pressed',document.body.classList.contains('tz'));$('epx').innerHTML=EPS[EP-1]+(EP===3?ask(8,9):'');
+ if(R.dataset.ep!=EP){R.dataset.ep=EP;R.style.setProperty('--n',V.length);R.innerHTML='<div class="slide" id="slide"></div>'+V.map(v=>`<a href="#${v[0]}" id="nav-${v[0]}"><small>${v[1]()}</small><b>${v[2]}</b></a>`).join('')}
+ V.forEach(v=>v[0]===S.v?$('nav-'+v[0]).setAttribute('aria-current','page'):$('nav-'+v[0]).removeAttribute('aria-current'));
  $('slide').style.transform=`translateX(${i*100}%)`;
- $('oldw').hidden=S.v!=='kalendar';
+ $('oldw').hidden=S.v!=='kalendar'||EP<4;
  if(!$('tab-pay'))$('tabs').innerHTML=TABS.map(t=>btn('tab',t[0],(t[0]==='eleks'?'':ICO)+t[1])).join('');
  TABS.forEach(t=>$('tab-'+t[0]).setAttribute('aria-pressed',S.tab===t[0]));
  $('ans').hidden=!S.tab;$('ans').innerHTML=esc(S.tab?TX[S.tab]:'')+(S.tab&&SH.some(x=>x[0]===S.tab)?btn('sheet',S.tab,'Відкрити таблицю','line'):'');
@@ -691,6 +712,8 @@ const show=i=>{S.dr=i;S.one=null;if(S.grp!=='all')S.grp=grOf(i)};
 // записують лише в календарі: з інших екранів переходимо туди з уже обраною дитиною
 let after=null;const toCal=f=>{after=f;location.hash='kalendar'},clean=()=>{S.nw=false;S.fq='';S.form={n:'',a:'',ph:'',src:''};S.err=''};
 const ACT={
+ ep(i){EP=+i;Object.assign(S,{tab:null,sf:null,nt:null,fm:null,ed:false,act:null});if(EP<2)S.pf='all';if(S.sel&&S.sel.g)S.sel={f:'side'};VIEWS().some(v=>v[0]===S.v)?draw():location.hash='kalendar'},
+ tz(){document.body.classList.toggle('tz');chrome()},
  pf(i){S.pf=i;draw()},pcard(k){S.sf=null;S.from=null;S.sel={k};S.open=true;draw('panel')},
  addp(){clean();S.fq=S.q;S.sel={f:'add'};S.open=true;draw('panel');ACT.nwopen()},
  nwopen(){const q=S.fq.trim();S.nw=true;S.form={...S.form,...(/^[\d\s()+-]+$/.test(q)?{ph:q}:{n:q})};draw();$('fn').focus({preventScroll:true})},
@@ -772,7 +795,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.open||S.book)&&S
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||t.tagName!=='INPUT')return;
  if(t.dataset.nt)return ACT.ntok();const td=t.closest('.sh td');if(!td)return;const tr=td.parentNode.nextElementSibling,n=tr&&tr.children[td.cellIndex].querySelector('input,select');n?n.focus():t.blur()});
 $('reset').addEventListener('click',()=>{S=start();toast('');location.hash==='#kalendar'?draw('view'):location.hash='kalendar'});
-const route=()=>{const h=location.hash.slice(1).replace(/^zvit$/,'analityka').replace(/^kartka$/,'patsienty');S.v=VIEWS.some(v=>v[0]===h)?h:'kalendar';S.open=false;S.book=null;S.nt=null;S.fm=null;draw('view');light();const f=after;after=null;f&&f()};
+const route=()=>{const h=location.hash.slice(1).replace(/^zvit$/,'analityka').replace(/^kartka$/,'patsienty');S.v=VIEWS().some(v=>v[0]===h)?h:'kalendar';if(h&&h!==S.v)history.replaceState(null,'','#'+S.v);S.open=false;S.book=null;S.nt=null;S.fm=null;draw('view');light();const f=after;after=null;f&&f()};
 addEventListener('hashchange',route);
 $('ruler').addEventListener('click',e=>{const a=e.target.closest('a[aria-current]');if(a){e.preventDefault();route()}});
 document.addEventListener('change',e=>{
