@@ -203,6 +203,7 @@ button.gn[data-a]{background:var(--act);border-color:var(--act);color:var(--on-a
 .tt{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:22px}.tt h3{flex:1 1 240px;font-size:28px}
 .tsk button.nm{display:block;border:0;background:none;color:var(--ink);padding:0;min-height:28px;font-size:16px;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--act);text-underline-offset:4px}.tsk button.nm:hover{color:var(--act)}
 .sg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.sg button{font-size:16px;padding:8px 16px}.sg button[aria-pressed=true]{background:var(--lav);border-color:var(--act)}.sg .n{font-weight:400;margin-left:4px}
+.nt{display:inline-block;font-size:13px;font-weight:600;color:var(--rasp);border:1.5px solid var(--rasp);border-radius:6px;padding:0 7px;margin-left:4px;white-space:nowrap}.lg{margin-top:2px}.lg li{font-size:14px;line-height:1.45;color:var(--mute)}.cs{margin-bottom:10px}.cs p{font-size:14px;color:var(--mute)}.sr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;font-weight:500;margin:6px 0}.sr select{min-height:44px;padding:6px 10px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);font-size:16px}
 .scr{max-width:860px}.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule)}.tr p,.brd p{font-size:15px;line-height:1.4;color:var(--mute)}.tr b,.brd li b{font-weight:600}
 .tr.act,.it.act{border:2px solid var(--act);border-radius:14px;padding:16px;margin:10px 0}.tr>button{min-width:170px}
 .st{display:inline-block;font-size:14px;font-weight:600;color:var(--rasp)}.st.ok{color:var(--ok)}li.dn button.nm{text-decoration-color:var(--rule);color:var(--mute)}
@@ -279,7 +280,7 @@ const PR0={'Педіатр':['Консультація педіатра',1050],'
 
 const PRICE=new Proxy({},{get:(_,k)=>S.price[k]}); // прайс живе у стані, бо його можна редагувати
 const DOCS=[...new Set(DR.map(d=>d.sp))];
-const TODAY='2027-01-11',CLS=['Львів','Винники','Шептицький'],HOW=['Термінал','Готівка','На рахунок'],PK=['Рік одразу','Двома внесками'];
+const ADM={'Львів':'Адміністратор 1','Шептицький':'Адміністратор 2','Винники':'Адміністратор 3'},ME=ADM['Львів'],TODAY='2027-01-11',CLS=['Львів','Винники','Шептицький'],HOW=['Термінал','Готівка','На рахунок'],PK=['Рік одразу','Двома внесками'];
 const ADR={'Львів':'вул. Миська, 42','Винники':'вул. Ринок, 1-А','Шептицький':'вул. Івасюка, 2Б'},OUT='11:15'; // адреси з сайту клініки; OUT - вигаданий час виїзду лікаря
 const fd=s=>s.split('-').reverse().join('.');
 const shift=(s,m,d)=>{const x=new Date(s+'T12:00:00Z');x.setUTCMonth(x.getUTCMonth()+m);x.setUTCDate(x.getUTCDate()+(d||0));return x.toISOString().slice(0,10)};
@@ -322,7 +323,7 @@ const start=()=>{
  matviy:kid('Матвій',3,'58','Рекомендація'),solomia:kid('Соломія',2,'63','Instagram'),ostap:kid('Остап',6,'70','Сайт'),mia:kid('Мія',4,'76','Рекомендація'),
  yurko:kid('Юрко',5,'81','Сайт'),vira:kid('Віра',2,'83','Instagram'),marta:kid('Марта',7,'85','Рекомендація',[[2,'Педіатр',1050],[8,'Педіатр',0],[9,'Невролог',1150],[10,'Педіатр',0]]),
  marichka:kid('Марічка',4,'12','Рекомендація',[[5,'Педіатр',0],[7,'Педіатр',0],[9,'Педіатр',0],[10,'Педіатр',0]]),denys:kid('Денис',6,'27','Instagram'),hordiy:kid('Гордій',3,'87','Facebook'),ivan:kid('Іван',6,'89','Сайт'),liza:kid('Ліза',8,'90','Рекомендація'),roman:kid('Роман',4,'92','Instagram'),nastia:kid('Настя',5,'94','Сайт'),platon:kid('Платон',9,'96','Рекомендація'),
- marko:kid('Марко',4,'42','Instagram',[]),uliana:kid('Уляна',2,'18','Контекстна реклама',[]),bohdan:kid('Богдан',3,'05','Сайт',[]),
+ marko:kid('Марко',4,'42','Instagram',[]),uliana:kid('Уляна',2,'18','Контекстна реклама',[]),bohdan:kid('Богдан',3,'05','Сайт',[]),taras:kid('Тарас',5,'73','Невідомо',[]),
  nika:kid('Ніка',2,'21','Рекомендація'),oles:kid('Олесь',5,'39','Сайт'),ustym:kid('Устим',7,'66','Instagram'),...xk},
  visits:[
  ...V(0,0,40,[['9:00','sofia','yes'],['9:40','artem','yes'],['10:20','eva','no'],['11:20','danylo','yes'],['12:00','zlata','yes'],['13:00','tymur','none']]),
@@ -331,7 +332,10 @@ const start=()=>{
  ...V(1,0,40,[['9:00','yurko','wait'],['9:40','vira','wait'],['12:00','marta','wait'],['13:00','hordiy','wait']]),
  ...V(1,16,40,[['10:00','ivan','wait'],['11:20','liza','wait'],['12:00','roman','wait']]),
  ...V(1,10,40,[['9:40','nastia','wait'],['11:20','platon','wait']]),...xv],
- calls:[{id:'c5',k:'matviy',v0:'v0171200',r:1,x:`Мама не відповіла на нагадування. Виїзд сьогодні о 12:00, лікар виїжджає об ${OUT}`,s:'open'},{id:'c6',k:'lev',v0:'v0161120',r:1,x:'Мама не відповіла на нагадування. Візит сьогодні о 11:20',s:'open'},{id:'c7',k:'tymur',v0:'v001300',r:1,x:'Мама не відповіла на нагадування. Візит сьогодні о 13:00',s:'open'},{id:'c1',k:'marko',x:'Пропущений дзвінок, субота, 21:40',s:'open'},{id:'c2',k:'uliana',x:'Пропущений дзвінок, неділя, 10:15',s:'open'},{id:'c3',k:'bohdan',x:'Заявка з сайту, неділя, 19:02',s:'open'},{id:'c4',k:'eva',x:'Мама відповіла "Не зможу": сьогодні о 10:20. Запропонувати інший час',s:'open'}],
+ calls:[{id:'c1',k:'marko',nt:'вночі',x:'Пропущений дзвінок, неділя, 21:40',s:'open'},{id:'c3',k:'bohdan',nt:'у вихідний',x:'Заявка з сайту, неділя, 19:02',s:'open'},{id:'c2',k:'uliana',nt:'у вихідний',x:'Пропущений дзвінок, неділя, 10:15',s:'open',tries:1,lg:[['8:20',ADM['Винники'],'не взяли слухавку']]},{id:'c5',k:'matviy',v0:'v0171200',r:1,x:`Мама не відповіла на нагадування. Виїзд сьогодні о 12:00, лікар виїжджає об ${OUT}`,s:'open'},{id:'c6',k:'lev',v0:'v0161120',r:1,x:'Мама не відповіла на нагадування. Візит сьогодні о 11:20',s:'open'},{id:'c7',k:'tymur',v0:'v001300',r:1,x:'Мама не відповіла на нагадування. Візит сьогодні о 13:00',s:'open'},{id:'c4',k:'eva',x:'Мама відповіла "Не зможу": сьогодні о 10:20. Запропонувати інший час',s:'open'},{id:'c8',k:'taras',x:'Дзвінок, сьогодні, 9:20. Не записались',s:'open'}],
+ // журнал звернень: c - справа, яка ще відкрита; v - візит, на який записали; lg - хто передзвонив
+ jr:[['9:20',0,'Дзвінок','taras',{c:'c8',cl:'Львів'}],['9:05',0,'Дзвінок','roman',{v:'v1161200'}],['8:50',0,'Заявка з сайту','ivan',{v:'v1161000',lg:'8:55'}],['8:30',0,'Дзвінок','nastia',{v:'v110940'}],['8:10',0,'Пропущений дзвінок','platon',{v:'v1101120',lg:'8:25'}],
+  ['21:40',-1,'Пропущений дзвінок','marko',{c:'c1',cl:'Львів'}],['19:02',-1,'Заявка з сайту','bohdan',{c:'c3',cl:'Львів'}],['18:15',-1,'Пропущений дзвінок','vira',{v:'v10940',lg:'8:05'}],['15:30',-1,'Заявка з сайту','hordiy',{v:'v101300',lg:'8:12'}],['12:40',-1,'Пропущений дзвінок','denys',{cl:'Шептицький',lg:'8:35'}],['10:15',-1,'Пропущений дзвінок','uliana',{c:'c2',cl:'Винники'}],['9:50',-1,'Пропущений дзвінок','liza',{v:'v1161120',lg:'8:20'}]].map(x=>({t:x[0],d:x[1],h:x[2],k:x[3],...x[4]})),jf:'all',
  wait:[{k:'nika',d:'Педіатр',x:'будь-який ранок',cl:'Львів'},{k:'oles',d:'Педіатр',x:'до 12:00',cl:'Львів'},{k:'ustym',d:'ЛОР-лікар',x:'після 10:30',cl:'Винники'}]};
 };
 let S=start(),prev=null,timer=0;
@@ -448,7 +452,10 @@ const B={
   <h4>На коли</h4><div class="row bar dates">${btn('sd',0,'Найближчі дні','line',` aria-pressed="${!c}"`)}${AHEAD.map(a=>btn('sd',inM(a[0]),a[1],'line',` aria-pressed="${c===inM(a[0])}"`)).join('')}${B.date('dts',c)}</div><div class="sl">${g.map(x=>`<div><p>${dy(x[0]).n}</p><div class="row">${x[1].map(v=>btn('put',v.id,v.t,'',` data-k="${k}"`)).join('')}</div></div>`).join('')||'<p>Вільного часу немає. Оберіть іншу дату або лікаря.</p>'}</div></section>`;
  },
  // дзвінок: телефонуємо -> взяли / не взяли -> час -> записано
- st:c=>c.s==='done'?`<span class="st ok">${c.ok?'Прийдуть':c.v&&visit(c.v)&&visit(c.v).k===c.k?`Записано: ${dy(visit(c.v).day).s}, ${visit(c.v).t}, ${DR[visit(c.v).col].n}`:'Поговорили, запис не потрібен'}</span>`:c.s==='talk'?`<span class="st ok">Взяли слухавку о ${c.at}</span>`:c.tries?`<span class="st">Не взяли слухавку о ${c.at}${c.tries>1?`, спроба ${c.tries}`:''}</span>`:'',
+ st:c=>(c.s==='done'?`<span class="st ok">${c.ok?(c.by?'Прийдуть':'Мама відповіла "Прийду"'):c.v&&visit(c.v)&&visit(c.v).k===c.k?`Записано: ${dy(visit(c.v).day).s}, ${visit(c.v).t}, ${DR[visit(c.v).col].n}`:'Поговорили, запис не потрібен'}</span>${c.by?`<p>${c.at}, ${c.by}</p>`:''}`:c.s==='talk'?`<span class="st ok">Взяли слухавку, ще не ${c.r?'відмітили відповідь':'обрали час'}</span>`:c.tries?`<span class="st">Не взяли слухавку${c.tries>1?`, спроб: ${c.tries}`:''}</span>`:'')+B.lg(c),
+ lg:c=>c.lg?`<ul class="lg" aria-label="Хто передзвонював">${c.lg.map(x=>`<li>Передзвонили о ${x[0]}, ${x[1]}: ${x[2]}</li>`).join('')}</ul>`:'',
+ // джерело руками - лише коли система його не знає
+ src:k=>S.kids[k].src==='Невідомо'?`<label class="sr">Звідки дізналися <select id="sk-${k}" data-sk="${k}"><option value="">Невідомо</option>${SRC.map(x=>`<option>${x}</option>`).join('')}</select></label>`:'',
  cb:c=>c.s==='open'?btn('call',c.id,c.tries?'Передзвонити ще раз':'Передзвонити','rs'):c.s==='talk'&&S.act!==c.id?btn('act',c.id,c.r?'Записати відповідь':'Обрати час'):'',
  chain(c){
   const on=c.s==='calling'||c.s==='talk'&&S.act===c.id;if(!on)return '';
@@ -456,7 +463,7 @@ const B={
   return `<div class="chn" id="chain"><ol>${(c.r?['Дзвінок','Відповідь']:['Дзвінок','Час','Запис']).map((x,i)=>`<li class="${i<n?'dn':i===n?'on':''}"${i===n?' aria-current="step"':''}>${x}</li>`).join('')}</ol>${n&&c.r?`<p class="big">Прийдуть?</p><div class="row">${btn('ok',c.id,'Прийдуть')}${btn('cno',c.id,'Не прийдуть, обрати інший час','line')}</div>`:n?`${B.slots(c.k)}<div class="row pt">${S.v==='kalendar'?btn('book',c.k,'Обрати в календарі','line'):''}${btn('nobk',c.id,'Запис не потрібен','line')}</div>`:`<p class="big">${S.kids[c.k].ph}</p><p class="mut sm">Зателефонуйте мамі й відмітьте, що сталося.</p><div class="row">${btn('took',c.id,'Взяли слухавку')}${btn('miss',c.id,'Не взяли слухавку','rs')}</div>`}</div>`;
  },
  call(c){
-  return `<section id="b-call"><h4>${c.x}${fr(c.r?'FR-1.4':c.x.startsWith('Заявка')?'FR-2.5':'FR-2.2')}</h4><p class="mut" style="margin-bottom:10px">${S.kids[c.k].h.length?'Пацієнт клініки.':'Новий пацієнт, звідки: '+S.kids[c.k].src+'.'} ${B.st(c)}</p>${B.cb(c)}${B.chain(c)}</section>`;
+  return `<section id="b-call"><h4>${c.x}${fr(c.r?'FR-1.4':c.x.startsWith('Заявка')?'FR-2.5':'FR-2.2')}</h4><p class="mut" style="margin-bottom:10px">${S.kids[c.k].h.length?'Пацієнт клініки.':'Новий пацієнт, звідки: '+S.kids[c.k].src.toLowerCase().replace('instagram','Instagram').replace('facebook','Facebook')+'.'}</p>${B.src(c.k)}<div class="cs">${B.st(c)}</div>${B.cb(c)}${B.chain(c)}</section>`;
  },
  wait(v){
   const l=S.wait.filter(w=>w.d===doc(v));
@@ -478,22 +485,30 @@ const card=(k,v)=>{
 const todo={
  rows(){
   const tk=tasks(),row=t=>({k:t.k,x:(t.f==='sup'?'Внесок за супровід. ':'')+t.x,b:t.f==='wait'?btn('slot',t.v,'Кому віддати'):btn('supk',t.k,t.f==='pay'?'Прийняти оплату':'Прийняти внесок','gn')});
-  return {call:S.calls.map(c=>({k:c.k,x:c.x,st:B.st(c),b:B.cb(c),ch:B.chain(c),dn:c.s==='done'})),pay:tk.filter(t=>t.f==='pay'||t.f==='sup').map(row),
+  return {call:S.calls.map(c=>({k:c.k,x:c.x,nt:c.nt,st:B.st(c),b:B.cb(c),ch:B.chain(c),dn:c.s==='done'})),pay:tk.filter(t=>t.f==='pay'||t.f==='sup').map(row),
    wait:[...tk.filter(t=>t.f==='wait').map(row),...S.wait.map(w=>({k:w.k,x:w.d+', '+w.x,b:btn('book',w.k,'Обрати час','line')}))]};
  },
  n:l=>l.filter(t=>!t.dn).length,
  get G(){return [['call','Передзвонити','b-todo','Усім передзвонили.',fr('FR-1.4','FR-2.2','FR-2.5'),ask(3,11)+'<p class="q"><b>Уточнити в клініки.</b> О котрій годині вважати, що мама не відповіла, і коли лікар вирушає на виїзд. Зараз це припущення.</p>'],['pay','Прийняти оплату','b-due','Усе сплачено.',fr('Немає в ТЗ','Обмеження 3'),''],['wait','Лист очікування','b-wait','Ніхто не чекає.',fr('П12'),ask(12)]].filter(g=>EP>3||g[0]!=='pay')},
- li:(t,c)=>`<li class="${c}${t.dn?' dn':''}${t.ch?' act':''}"><div>${todo.name(t)}<p>${todo.text(t)}</p>${t.st||''}</div>${t.b}${t.ch||''}</li>`,
+ li:(t,c)=>`<li class="${c}${t.dn?' dn':''}${t.ch?' act':''}"><div>${todo.name(t)}<p>${todo.text(t)}${t.nt?` <span class="nt">${t.nt}</span>`:''}</p>${t.sr||''}${t.st||''}</div>${t.b}${t.ch||''}</li>`,
+ jc:j=>j.c?call(j.c):{k:j.k,s:'done',v:j.v,by:j.lg?'':ADM[todo.jcl(j)],at:j.t,lg:j.lg&&[[j.lg,ADM[todo.jcl(j)],'взяли слухавку']]},
+ jcl:j=>j.cl||clv(visit(j.v)),
+ js:j=>{const c=todo.jc(j);return c.s!=='done'?'call':c.v?'yes':'no'},
+ jour(){
+  const F=[['all','Усі'],['call','Передзвонити'],['yes','Записали'],['no','Не записали']],n=f=>S.jr.filter(j=>f==='all'||todo.js(j)===f),l=n(S.jf);
+  return `<section id="b-jr" class="scr">${fr('FR-2.1','FR-2.2','FR-4.1')}<div class="row bar" role="group" aria-label="Які звернення показати">${F.map(f=>btn('jf',f[0],`${f[1]} ${n(f[0]).length}`,'line',` aria-pressed="${S.jf===f[0]}"`)).join('')}</div>
+  <ul>${l.map(j=>{const c=todo.jc(j),o=S.kids[j.k].src;return todo.li({k:j.k,x:`${j.h}, ${j.d?'неділя':'сьогодні'}, ${j.t}. ${todo.jcl(j)}${o==='Невідомо'?'':'. Джерело: '+o}`,nt:j.d?(M(j.t)>=1200?'вночі':'у вихідний'):'',sr:B.src(j.k),st:B.st(c)||'<span class="st">Ще не передзвонили</span>',b:j.c?B.cb(c):'',ch:j.c?B.chain(c):''},'tr')}).join('')||'<li class="mut">Таких звернень немає.</li>'}</ul>${ask(3,4)}<p class="q"><b>Уточнити в клініки.</b> З котрої години дзвінок вважати нічним. Зараз у прототипі з 20:00.</p></section>`;
+ },
  name:t=>t.k?btn('kcard',t.k,who(t.k),'nm'):`<b>${t.x.split('. ')[0]}</b>`,
  text:t=>t.k?t.x:t.x.split('. ')[1],
  sw:()=>`<div class="tv" role="group" aria-label="Вигляд справ"><span>Вигляд справ</span>${[['pop','1. Список'],['scr','2. Екран'],['brd','3. Дошка']].map(x=>btn('tv',x[0],x[1],'line',` aria-pressed="${S.tv===x[0]}"`)).join('')}</div>`,
- pop(){const R=todo.rows();return todo.sw()+todo.G.map((g,i)=>`<section id="${g[2]}"><h4${i?'':' tabindex="-1" id="ph"'}>${g[1]}${g[4]}</h4><ul>${R[g[0]].map(t=>todo.li(t,'it')).join('')||`<li class="mut">${g[3]}</li>`}</ul>${g[5]}</section>`).join('')},
+ pop(){const R=todo.rows();return todo.sw()+btn('tg','jr','Журнал звернень','line')+todo.G.map((g,i)=>`<section id="${g[2]}"><h4${i?'':' tabindex="-1" id="ph"'}>${g[1]}${g[4]}</h4><ul>${R[g[0]].map(t=>todo.li(t,'it')).join('')||`<li class="mut">${g[3]}</li>`}</ul>${g[5]}</section>`).join('')},
  page(){
-  const R=todo.rows(),cur=S.sel.g||todo.G.map(g=>g[0]).find(g=>todo.n(R[g]))||'call',g=todo.G.find(x=>x[0]===cur);
+  const R=todo.rows(),cur=S.sel.g||todo.G.map(g=>g[0]).find(g=>todo.n(R[g]))||'call',g=todo.G.find(x=>x[0]===cur),jb=btn('tg','jr',`Журнал звернень <span class="n">${S.jr.length}</span>`,'line',` aria-pressed="${cur==='jr'&&S.tv==='scr'}"`);
   return `<h2 tabindex="-1" class="vh">Дзвінки і справи</h2><div class="tsk"><div class="tt">${btn('close','','<span aria-hidden="true">&lsaquo;</span> До календаря','line')}<h3 tabindex="-1" id="ph">Дзвінки і справи</h3>${todo.sw()}</div>
-  ${S.tv==='scr'?`<div class="sg" role="group" aria-label="Групи справ">${todo.G.map(x=>btn('tg',x[0],`${x[1]} <span class="n">${todo.n(R[x[0]])}</span>`,'line',` aria-pressed="${x[0]===cur}"`)).join('')}</div>
-   <section id="${g[2]}" class="scr">${g[4]}<ul>${R[cur].map(t=>todo.li(t,'tr')).join('')||`<li class="mut">${g[3]}</li>`}</ul>${g[5]}</section>`
-  :`<div class="brd" style="--n:${todo.G.length}">${todo.G.map(x=>`<section id="${x[2]}"><h4>${x[1]} <span>${todo.n(R[x[0]])}</span></h4>${x[4]}<ul>${R[x[0]].map(t=>todo.li(t,'cd')).join('')||`<li class="mut no">${x[3]}</li>`}</ul>${x[5]}</section>`).join('')}</div>`}</div>`;
+  ${S.tv==='scr'?`<div class="sg" role="group" aria-label="Групи справ">${todo.G.map(x=>btn('tg',x[0],`${x[1]} <span class="n">${todo.n(R[x[0]])}</span>`,'line',` aria-pressed="${x[0]===cur}"`)).join('')+jb}</div>
+   ${cur==='jr'?todo.jour():`<section id="${g[2]}" class="scr">${g[4]}<ul>${R[cur].map(t=>todo.li(t,'tr')).join('')||`<li class="mut">${g[3]}</li>`}</ul>${g[5]}</section>`}`
+  :`<div class="sg">${jb}</div><div class="brd" style="--n:${todo.G.length}">${todo.G.map(x=>`<section id="${x[2]}"><h4>${x[1]} <span>${todo.n(R[x[0]])}</span></h4>${x[4]}<ul>${R[x[0]].map(t=>todo.li(t,'cd')).join('')||`<li class="mut no">${x[3]}</li>`}</ul>${x[5]}</section>`).join('')}</div>`}</div>`;
  }
 };
 const kn=k=>S.kids[k].n+', '+(S.kids[k].a?S.kids[k].a+' р.':'до року'),pnm=p=>p.k?S.kids[p.k].n:p.nm||'Без імені',left=g=>g.parts.filter(p=>!p.pd).reduce((a,p)=>a+p.sum,0);
@@ -709,7 +724,7 @@ const mut=(x,fn,o)=>{prev=JSON.stringify(S);fn();S.log.unshift([T(S.min),x]);S.m
 const edt=(x,fn)=>{prev=JSON.stringify(S);fn();draw();toast(x,1)};
 const book=(k,v,o)=>mut(`${o?o.n+', '+age(o):who(k)}: запис на ${dy(v.day).s}, ${v.t}. Мамі пішла SMS, лікарю - запис у Google Календар`,()=>{
  if(o)S.kids[k]=o;clean();
- Object.assign(v,{k,st:'sent',items:[doc(v)],pay:0});S.wait=S.wait.filter(w=>w.k!==k);const c=kidCall(k),sd=S.v==='kalendar'&&S.open&&S.sel&&S.sel.f==='side';if(c&&!c.r){c.s='done';c.v=v.id}S.act=null;
+ Object.assign(v,{k,st:'sent',items:[doc(v)],pay:0});S.wait=S.wait.filter(w=>w.k!==k);const c=kidCall(k),sd=S.v==='kalendar'&&S.open&&S.sel&&S.sel.f==='side';if(c&&!c.r){c.s='done';c.v=v.id;by(c)}S.act=null;
  if(!S.visits.includes(v))S.visits.push(v);S.book=null;if(!sd){S.day=v.day;show(v.col);S.mo=null}if(!sd){S.sel={f:'msg',k,v:v.id};S.open=S.v!=='kalendar'}},S.v==='kalendar'?'':'panel');
 const pay=(id,how)=>{const v=visit(id),sum=cost(v),st=stOf(v.k),g=live(v.k);mut(`${who(v.k)}: ${sum?'оплата '+uah(sum)+', '+how.toLowerCase():'візит за супроводом відмічено'}`,()=>{
  v.pay={sum,how,at:T(S.min)};
@@ -722,12 +737,13 @@ const step=()=>{draw();const e=$('chain');if(!e)return;const b=e.querySelector('
 const show=i=>{S.dr=i;S.one=null;if(S.grp!=='all')S.grp=grOf(i)};
 // записують лише в календарі: з інших екранів переходимо туди з уже обраною дитиною
 let after=null;const toCal=f=>{after=f;location.hash='kalendar'},clean=()=>{S.nw=false;S.fq='';S.form={n:'',a:'',ph:'',src:''};S.err=''};
+const by=c=>{c.by=ME;c.at=T(S.min)},ring=(c,x)=>{c.lg=[...(c.lg||[]),[T(S.min),ME,x]]};
 const cancel=(v,x,o)=>{v.st='no';const c=kidCall(v.k)||{id:'c'+(S.calls.length+1),k:v.k};if(!S.calls.includes(c))S.calls.push(c);Object.assign(c,{x,r:0,tries:0,...o});return c};
 const ACT={
  mom(i){S.mom=i;draw();const e=document.querySelector('.phn button');e&&e.focus({preventScroll:true})},mx(){const i=S.mom;S.mom=null;draw();const e=$('mom-'+i)||$('ph');e&&e.focus({preventScroll:true})},
  myes(i){const v=visit(i);mut(`${who(v.k)}: мама відповіла "Прийду"`,()=>{const c=noAns(v);v.st='yes';if(c){c.s='done';c.ok=1}});$('mx-').focus({preventScroll:true})},
  mno(i){const v=visit(i);mut(`${who(v.k)}: мама відповіла "Не зможу". Час вільний, з'явилась справа "Передзвонити"`,()=>cancel(v,`Мама відповіла "Не зможу": ${dy(v.day).s} о ${v.t}. Запропонувати інший час`,{s:'open'}));$('mx-').focus({preventScroll:true})},
- ok(i){const c=call(i);mut(`${who(c.k)}: прийдуть`,()=>{visit(c.v0).st='yes';c.s='done';c.ok=1;S.act=null})},
+ ok(i){const c=call(i);mut(`${who(c.k)}: прийдуть`,()=>{visit(c.v0).st='yes';c.s='done';c.ok=1;by(c);S.act=null})},
  cno(i){const c=call(i),v=visit(c.v0);mut(`${who(c.k)}: візит скасовано, час вільний. Оберіть новий`,()=>{cancel(v,`Скасували візит ${dy(v.day).s} о ${v.t}`,{s:'talk',at:T(S.min)});aim(c);S.dr=v.col});step()},
  ep(i){EP=+i;Object.assign(S,{mom:null,tab:null,sf:null,nt:null,fm:null,ed:false,act:null});if(EP<2)S.pf='all';if(S.sel&&S.sel.g)S.sel={f:'side'};VIEWS().some(v=>v[0]===S.v)?draw():location.hash='kalendar'},
  tz(){document.body.classList.toggle('tz');chrome()},
@@ -740,7 +756,7 @@ const ACT={
  step(i){const m=S.vw==='month',w=S.vw==='week';let n=m?off(shift(ds(S.day).slice(0,8)+'01',+i)):S.day+ +i*(w?7:1);if(!wd(n))n+=m||w?1:+i;ACT.day(Math.max(0,Math.min(LAST,n)))},
  vw(i){S.vw=i;S.mo=null;draw()},mo(i){S.mo=+i;draw()},
  grp(i){S.grp=i;S.one=null;const l=GR.find(g=>g[0]===i)[2];if(!l.includes(S.dr))S.dr=l[0];draw();if($('cal'))$('cal').scrollLeft=0},
- wk(i){S.dr=+i;S.one=null;S.vw='week';draw()},side(){const on=S.open&&(S.sel||{}).f==='side';S.sel={f:'side'};S.from=null;S.open=!on;draw(on?'':'panel')},tv(i){S.tv=i;S.sel={f:'side',g:S.sel.g};S.open=true;draw('panel');$('tv-'+i).focus({preventScroll:true})},tg(i){S.sel={f:'side',g:i};draw()},
+ wk(i){S.dr=+i;S.one=null;S.vw='week';draw()},side(){const on=S.open&&(S.sel||{}).f==='side';S.sel={f:'side'};S.from=null;S.open=!on;draw(on?'':'panel')},tv(i){S.tv=i;S.sel={f:'side',g:S.sel.g};S.open=true;draw('panel');$('tv-'+i).focus({preventScroll:true})},tg(i){if(i==='jr')S.tv='scr';S.sel={f:'side',g:i};S.open=true;S.act=null;draw();const b=$('tg-'+i);b&&b.focus({preventScroll:true})},jf(i){S.jf=i;draw()},
  slot(i){clean();const v=visit(i);S.from=null;S.vw='day';S.day=v.day;S.mo=null;show(v.col);S.lf=false;S.sel={f:'pay',k:null,v:i};S.open=true;draw('panel')},
  kcard(k){S.from=S.sel&&S.sel.f==='side'?{f:'side',g:S.sel.g}:S.from;S.sf=null;S.sel={f:'k',k,v:(kidVisit(k)||{}).id};S.open=true;draw('panel')},
  sd(i){S.sd=+i;draw()},
@@ -793,10 +809,10 @@ const ACT={
  cl(i){S.cl=+i?CLS[i-1]:'Усі клініки';draw()},
  no(i){const v=visit(i),k=v.k;mut(`${who(k)}: візит скасовано, час вільний. Оберіть новий`,()=>{aim(cancel(v,`Скасували візит ${dy(v.day).s} о ${v.t}`,{s:'talk',at:T(S.min)}));S.dr=v.col},'panel')},
  call(i){S.calls.forEach(c=>{if(c.s==='calling')c.s='open'});call(i).s='calling';S.act=i;step()},
- took(i){const c=call(i);mut(`${who(c.k)}: взяли слухавку. ${c.r?'Запитайте, чи прийдуть':'Оберіть час'}`,()=>{c.s='talk';c.at=T(S.min);aim(c)});step()},
- miss(i){const c=call(i);mut(`${who(c.k)}: не взяли слухавку. Лишається в "Передзвонити"`,()=>{c.s='open';c.tries=(c.tries||0)+1;c.at=T(S.min);S.act=null});const b=$('call-'+i);b&&b.focus({preventScroll:true})},
+ took(i){const c=call(i);mut(`${who(c.k)}: взяли слухавку. ${c.r?'Запитайте, чи прийдуть':'Оберіть час'}`,()=>{c.s='talk';ring(c,'взяли слухавку');aim(c)});step()},
+ miss(i){const c=call(i);mut(`${who(c.k)}: не взяли слухавку. Лишається в "Передзвонити"`,()=>{c.s='open';c.tries=(c.tries||0)+1;ring(c,'не взяли слухавку');S.act=null});const b=$('call-'+i);b&&b.focus({preventScroll:true})},
  act(i){aim(call(i));step()},
- nobk(i){const c=call(i);mut(`${who(c.k)}: поговорили, запис не потрібен`,()=>{c.s='done';c.v=null;S.act=null})},
+ nobk(i){const c=call(i);mut(`${who(c.k)}: поговорили, запис не потрібен`,()=>{c.s='done';c.v=null;by(c);S.act=null})},
  demo(){S.tab='pay';location.hash='kalendar'},
  undo(){const v=S.v;S={...JSON.parse(prev),v};draw();toast('Скасовано')}
 };
@@ -817,6 +833,7 @@ addEventListener('hashchange',route);
 $('ruler').addEventListener('click',e=>{const a=e.target.closest('a[aria-current]');if(a){e.preventDefault();route()}});
 document.addEventListener('change',e=>{
  const t=e.target,D=t.dataset,val=t.value.trim();
+ if(D.sk){if(val)edt(`${who(D.sk)}: джерело - ${val}`,()=>{S.kids[D.sk].src=val});return}
  if(D.fv){const x=fvals()[D.fv];return fmut(F=>{const h=F.f[S.fm]||[];F.f[S.fm]=t.checked?h.filter(y=>y!==x):[...h,x]})}
  if(t.id==='wadd'){if(t.value)edt('Додано в лист очікування',()=>{delete S.fl[S.sh];const cl=sheetCl();S.wait.push({k:t.value,d:'Педіатр',x:'будь-який час',cl:cl==='Усі клініки'?'Львів':cl})});return}
  if(D.ce||D.cx||D.ch||t.id==='tname'){
